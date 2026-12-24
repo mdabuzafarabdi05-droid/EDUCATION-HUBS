@@ -1,0 +1,661 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and server-enforced role profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userCode": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING_APPROVAL", "SUSPENDED"] },
+        "board": { "type": "string" },
+        "className": { "type": "string" },
+        "specialization": { "type": "string" },
+        "enrolledBatchIds": { "type": "array" },
+        "assignedBatchIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "userCode", "name", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user UI, language, notification, and sound preferences.",
+      "type": "object",
+      "properties": {
+        "darkTheme": { "type": "boolean" },
+        "useHindiLabels": { "type": "boolean" },
+        "notifLive": { "type": "boolean" },
+        "notifMaterial": { "type": "boolean" },
+        "notifTest": { "type": "boolean" },
+        "soundMaster": { "type": "boolean" },
+        "soundVolume": { "type": "number" },
+        "soundNotif": { "type": "boolean" },
+        "soundJoin": { "type": "boolean" },
+        "soundBgMusic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["darkTheme", "useHindiLabels", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Real-time event notification scoped strictly to one user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "targetScreen": { "type": "string" },
+        "targetEntityId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "read", "createdAt", "updatedAt"]
+    },
+    "Board": {
+      "title": "Board",
+      "description": "Academic Board entity (e.g. Bihar Board BSEB).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "createdAt", "updatedAt"]
+    },
+    "AcademicClass": {
+      "title": "AcademicClass",
+      "description": "Academic class level (e.g. Class 10, Class 11).",
+      "type": "object",
+      "properties": {
+        "boardId": { "type": "string" },
+        "name": { "type": "string" },
+        "stream": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["boardId", "name", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Learning program under a board, class, and stream.",
+      "type": "object",
+      "properties": {
+        "boardName": { "type": "string" },
+        "className": { "type": "string" },
+        "streamName": { "type": "string" },
+        "name": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "medium": { "type": "string" },
+        "subjects": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "UPCOMING", "ARCHIVED"] },
+        "coverKey": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["boardName", "className", "name", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Strictly isolated learning batch inside a Course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseName": { "type": "string" },
+        "name": { "type": "string" },
+        "timing": { "type": "string" },
+        "medium": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "authorizedUids": { "type": "array" },
+        "studentCount": { "type": "integer" },
+        "nextClassTitle": { "type": "string" },
+        "nextClassTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "UPCOMING", "ARCHIVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseName", "name", "timing", "teacherUid", "authorizedUids", "status", "createdAt", "updatedAt"]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Batch-isolated live class, recorded lecture, notes, PDF, or formula sheet.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "batchName": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "topic": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["LIVE", "RECORDED", "NOTES", "PDF", "FORMULA_SHEET", "PYQ"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "definitionHighlight": { "type": "string" },
+        "formulaHighlight": { "type": "string" },
+        "resourceUrl": { "type": "string" },
+        "scheduleLabel": { "type": "string" },
+        "durationLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED", "UNPUBLISHED", "ARCHIVED"] },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "batchId", "subject", "contentType", "title", "status", "ownerUid", "teacherUid", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Platform-wide or batch-isolated announcement with priority and expiry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "targetScope": { "type": "string", "enum": ["PLATFORM", "BATCH"] },
+        "batchId": { "type": "string" },
+        "targetLabel": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "NORMAL", "EXAM"] },
+        "expiryLabel": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "ownerUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "targetScope", "priority", "archived", "ownerUid", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "Doubt": {
+      "title": "Doubt",
+      "description": "Batch-isolated student question and teacher answer.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "question": { "type": "string" },
+        "teacherReply": { "type": "string" },
+        "replyBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "ANSWERED", "RESOLVED"] },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "batchId", "subject", "studentUid", "studentName", "teacherUid", "question", "status", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Batch-isolated homework assignment created by teacher or admin.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "totalMarks": { "type": "integer" },
+        "deadline": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "batchId", "subject", "title", "totalMarks", "deadline", "teacherUid", "authorizedUids", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student homework submission under an assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "answerNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "EVALUATED"] },
+        "marksObtained": { "type": "integer" },
+        "feedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assignmentId", "batchId", "studentUid", "studentName", "teacherUid", "answerNote", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only record of privileged Admin and Teacher operations.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorRole", "action", "targetType", "summary", "createdAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Student MCQ test score attempt saved strictly under user subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "testId": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalMarks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "testId", "testTitle", "score", "totalMarks", "createdAt"]
+    },
+    "EnrollmentRecord": {
+      "title": "EnrollmentRecord",
+      "description": "Explicit Student-to-Batch enrollment link managed by Admin.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "REMOVED"] },
+        "assignedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "courseId", "batchId", "status", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "TeacherAssignment": {
+      "title": "TeacherAssignment",
+      "description": "Explicit Teacher-to-Batch assignment link managed by Admin.",
+      "type": "object",
+      "properties": {
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "REMOVED"] },
+        "assignedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherUid", "courseId", "batchId", "status", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Public educational creator channel keyed by unique lowercase handle.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "handle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "description": { "type": "string" },
+        "language": { "type": "string" },
+        "category": { "type": "string" },
+        "specialization": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "socialLink": { "type": "string" },
+        "avatarTheme": { "type": "string" },
+        "bannerTheme": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "commentsEnabled": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "handle", "channelName", "category", "language", "verified", "isPublic", "status", "createdAt", "updatedAt"]
+    },
+    "ChannelSubscriber": {
+      "title": "ChannelSubscriber",
+      "description": "Free channel subscription record deduplicated by channelId_subscriberUid.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "subscriberUid": { "type": "string" },
+        "notifEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerUid", "subscriberUid", "createdAt"]
+    },
+    "CreatorVideo": {
+      "title": "CreatorVideo",
+      "description": "Creator educational video, Short, or Live class metadata.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "kind": { "type": "string", "enum": ["VIDEO", "SHORT", "LIVE"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "subject": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "chapter": { "type": "string" },
+        "topic": { "type": "string" },
+        "language": { "type": "string" },
+        "tags": { "type": "array" },
+        "playlistId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "LIVE_NOW", "ENDED", "ARCHIVED"] },
+        "scheduleLabel": { "type": "string" },
+        "durationLabel": { "type": "string" },
+        "commentsEnabled": { "type": "boolean" },
+        "transcript": { "type": "string" },
+        "notesText": { "type": "string" },
+        "chaptersJson": { "type": "string" },
+        "quizJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerUid", "kind", "title", "visibility", "status", "createdAt", "updatedAt"]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Per-user like record keyed by videoId_userId.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "ownerUid", "userId", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Public comment or reply on a creator video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelOwnerUid": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "text": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "channelId", "channelOwnerUid", "authorUid", "authorName", "text", "pinned", "hidden", "createdAt", "updatedAt"]
+    },
+    "CreatorPlaylist": {
+      "title": "CreatorPlaylist",
+      "description": "Ordered educational playlist owned by a creator channel.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "videoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerUid", "title", "visibility", "videoIds", "createdAt", "updatedAt"]
+    },
+    "CreatorCourse": {
+      "title": "CreatorCourse",
+      "description": "Structured creator course (modules, chapters, lessons, notes, quizzes).",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "language": { "type": "string" },
+        "durationLabel": { "type": "string" },
+        "modulesJson": { "type": "string" },
+        "pricingMode": { "type": "string", "enum": ["FREE"] },
+        "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerUid", "title", "pricingMode", "status", "createdAt", "updatedAt"]
+    },
+    "CreatorEnrollment": {
+      "title": "CreatorEnrollment",
+      "description": "Student progress in a creator's free structured course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "userId": { "type": "string" },
+        "completedLessonIds": { "type": "array" },
+        "progressPercent": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "channelId", "userId", "progressPercent", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Channel announcement, text update, question, or poll.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "postType": { "type": "string", "enum": ["ANNOUNCEMENT", "TEXT", "QUESTION", "POLL"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "pollOptions": { "type": "array" },
+        "status": { "type": "string", "enum": ["PUBLISHED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerUid", "postType", "body", "status", "createdAt", "updatedAt"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Deduplicated poll vote per user.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "userId": { "type": "string" },
+        "optionIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "channelId", "userId", "optionIndex", "createdAt"]
+    },
+    "SavedItem": {
+      "title": "SavedItem",
+      "description": "User's saved videos, shorts, or playlists.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["VIDEO", "SHORT", "PLAYLIST"] },
+        "itemId": { "type": "string" },
+        "title": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemId", "createdAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "Safety report for impersonation, copyright, spam, or policy violation.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["CHANNEL", "VIDEO", "COMMENT", "POST"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["IMPERSONATION", "COPYRIGHT", "SPAM", "INAPPROPRIATE", "OTHER"] },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "VideoViewEvent": {
+      "title": "VideoViewEvent",
+      "description": "Genuine view and watch-duration event powering creator analytics.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelOwnerUid": { "type": "string" },
+        "viewerUid": { "type": "string" },
+        "watchSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "channelId", "channelOwnerUid", "viewerUid", "watchSec", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Server-trusted Admin UID allowlist."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile containing role and account status."
+    },
+    "/users/{userId}/settings/{prefId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private user settings."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Event notifications scoped to one user."
+    },
+    "/users/{userId}/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Student MCQ test attempt history."
+    },
+    "/boards/{boardId}": {
+      "schema": { "$ref": "#/entities/Board" },
+      "description": "Academic boards managed by Admin."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/AcademicClass" },
+      "description": "Academic classes and streams managed by Admin."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Course catalog programs."
+    },
+    "/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/Batch" },
+      "description": "Isolated batch workspaces with explicit authorizedUids."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/EnrollmentRecord" },
+      "description": "Admin-managed student batch enrollments."
+    },
+    "/teacherAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/TeacherAssignment" },
+      "description": "Admin-managed teacher batch assignments."
+    },
+    "/contents/{contentId}": {
+      "schema": { "$ref": "#/entities/ContentItem" },
+      "description": "Batch-isolated live classes, recordings, notes, PDFs, formula sheets."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Platform-wide and batch-isolated notices."
+    },
+    "/doubts/{doubtId}": {
+      "schema": { "$ref": "#/entities/Doubt" },
+      "description": "Batch-isolated student doubts and teacher replies."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Batch-isolated assignments."
+    },
+    "/assignments/{assignmentId}/submissions/{studentUid}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Student assignment submissions."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only Admin/Teacher audit log."
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Public educational creator channels keyed by lowercase unique handle."
+    },
+    "/channelSubscribers/{subId}": {
+      "schema": { "$ref": "#/entities/ChannelSubscriber" },
+      "description": "Free channel subscriptions."
+    },
+    "/creatorVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/CreatorVideo" },
+      "description": "Creator videos, shorts, and live streams."
+    },
+    "/videoLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Per-user video likes."
+    },
+    "/videoComments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Video comments, replies, and pinned moderation."
+    },
+    "/creatorPlaylists/{playlistId}": {
+      "schema": { "$ref": "#/entities/CreatorPlaylist" },
+      "description": "Ordered educational playlists."
+    },
+    "/creatorCourses/{courseId}": {
+      "schema": { "$ref": "#/entities/CreatorCourse" },
+      "description": "Structured free creator courses."
+    },
+    "/creatorEnrollments/{enrollId}": {
+      "schema": { "$ref": "#/entities/CreatorEnrollment" },
+      "description": "Per-user course completion tracking."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Channel announcements, posts, questions, and polls."
+    },
+    "/pollVotes/{voteId}": {
+      "schema": { "$ref": "#/entities/PollVote" },
+      "description": "Per-user poll votes."
+    },
+    "/savedItems/{saveId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "User saved videos, shorts, and playlists."
+    },
+    "/contentReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ContentReport" },
+      "description": "Admin-reviewed safety reports."
+    },
+    "/videoViewEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/VideoViewEvent" },
+      "description": "Real view and watch-time analytics events."
+    }
+  }
+}

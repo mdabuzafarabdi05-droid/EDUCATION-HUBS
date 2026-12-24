@@ -1,0 +1,6 @@
+{
+  "name": "Life Education",
+  "description": "Student Hubs — Bihar Board Class 10 multi-role EdTech platform with Admin, Teacher, and Student panels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

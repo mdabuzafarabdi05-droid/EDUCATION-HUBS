@@ -1,0 +1,1040 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isValidTimestamp(val) { return val is timestamp && val <= request.time; }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'mdabuzafarabdi05@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function userProfilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isActiveTeacher() {
+      return isSignedIn() &&
+        exists(userProfilePath(request.auth.uid)) &&
+        get(userProfilePath(request.auth.uid)).data.role == 'TEACHER' &&
+        get(userProfilePath(request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen &&
+        (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(d) {
+      return isValidString(d.uid, 1, 128) &&
+        isValidString(d.userCode, 2, 24) &&
+        isValidString(d.name, 1, 100) &&
+        isValidString(d.email, 3, 120) &&
+        (!('mobile' in d) || d.mobile == null || isValidString(d.mobile, 0, 20)) &&
+        d.role in ['ADMIN', 'TEACHER', 'STUDENT'] &&
+        d.status in ['ACTIVE', 'PENDING_APPROVAL', 'SUSPENDED'] &&
+        (!('board' in d) || d.board == null || isValidString(d.board, 0, 60)) &&
+        (!('className' in d) || d.className == null || isValidString(d.className, 0, 40)) &&
+        (!('specialization' in d) || d.specialization == null || isValidString(d.specialization, 0, 120)) &&
+        (!('enrolledBatchIds' in d) || isValidStringList(d.enrolledBatchIds, 50)) &&
+        (!('assignedBatchIds' in d) || isValidStringList(d.assignedBatchIds, 50)) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidUserSettings(d) {
+      return d.darkTheme is bool &&
+        d.useHindiLabels is bool &&
+        (!('notifLive' in d) || d.notifLive is bool) &&
+        (!('notifMaterial' in d) || d.notifMaterial is bool) &&
+        (!('notifTest' in d) || d.notifTest is bool) &&
+        (!('soundMaster' in d) || d.soundMaster is bool) &&
+        (!('soundVolume' in d) || (d.soundVolume is number && d.soundVolume >= 0 && d.soundVolume <= 1)) &&
+        (!('soundNotif' in d) || d.soundNotif is bool) &&
+        (!('soundJoin' in d) || d.soundJoin is bool) &&
+        (!('soundBgMusic' in d) || d.soundBgMusic is bool) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidNotification(d) {
+      return isValidString(d.userId, 1, 128) &&
+        isValidString(d.title, 1, 160) &&
+        isValidString(d.message, 1, 600) &&
+        isValidString(d.category, 1, 40) &&
+        (!('targetScreen' in d) || d.targetScreen == null || isValidString(d.targetScreen, 0, 60)) &&
+        (!('targetEntityId' in d) || d.targetEntityId == null || isValidString(d.targetEntityId, 0, 128)) &&
+        d.read is bool &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidBoard(d) {
+      return isValidString(d.name, 2, 100) &&
+        isValidString(d.code, 2, 24) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidAcademicClass(d) {
+      return isValidString(d.boardId, 1, 128) &&
+        isValidString(d.name, 2, 60) &&
+        (!('stream' in d) || d.stream == null || isValidString(d.stream, 0, 60)) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidCourse(d) {
+      return isValidString(d.boardName, 1, 100) &&
+        isValidString(d.className, 1, 60) &&
+        (!('streamName' in d) || d.streamName == null || isValidString(d.streamName, 0, 60)) &&
+        isValidString(d.name, 2, 140) &&
+        (!('subtitle' in d) || d.subtitle == null || isValidString(d.subtitle, 0, 240)) &&
+        (!('medium' in d) || d.medium == null || isValidString(d.medium, 0, 40)) &&
+        (!('subjects' in d) || isValidStringList(d.subjects, 20)) &&
+        d.status in ['ACTIVE', 'UPCOMING', 'ARCHIVED'] &&
+        (!('coverKey' in d) || d.coverKey == null || isValidString(d.coverKey, 0, 40)) &&
+        isValidString(d.ownerUid, 1, 128) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidBatch(d) {
+      return isValidString(d.courseId, 1, 128) &&
+        isValidString(d.courseName, 1, 140) &&
+        isValidString(d.name, 2, 120) &&
+        isValidString(d.timing, 2, 80) &&
+        (!('medium' in d) || d.medium == null || isValidString(d.medium, 0, 40)) &&
+        isValidString(d.teacherUid, 1, 128) &&
+        (!('teacherName' in d) || d.teacherName == null || isValidString(d.teacherName, 0, 100)) &&
+        isValidStringList(d.authorizedUids, 500) &&
+        (!('studentCount' in d) || (d.studentCount is int && d.studentCount >= 0)) &&
+        (!('nextClassTitle' in d) || d.nextClassTitle == null || isValidString(d.nextClassTitle, 0, 140)) &&
+        (!('nextClassTime' in d) || d.nextClassTime == null || isValidString(d.nextClassTime, 0, 60)) &&
+        d.status in ['ACTIVE', 'UPCOMING', 'ARCHIVED'] &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidContentItem(d) {
+      return isValidString(d.courseId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        (!('batchName' in d) || d.batchName == null || isValidString(d.batchName, 0, 120)) &&
+        isValidString(d.subject, 1, 80) &&
+        (!('chapter' in d) || d.chapter == null || isValidString(d.chapter, 0, 120)) &&
+        (!('topic' in d) || d.topic == null || isValidString(d.topic, 0, 120)) &&
+        d.contentType in ['LIVE', 'RECORDED', 'NOTES', 'PDF', 'FORMULA_SHEET', 'PYQ'] &&
+        isValidString(d.title, 2, 160) &&
+        (!('description' in d) || d.description == null || isValidString(d.description, 0, 1000)) &&
+        (!('definitionHighlight' in d) || d.definitionHighlight == null || isValidString(d.definitionHighlight, 0, 600)) &&
+        (!('formulaHighlight' in d) || d.formulaHighlight == null || isValidString(d.formulaHighlight, 0, 400)) &&
+        (!('resourceUrl' in d) || d.resourceUrl == null || isValidString(d.resourceUrl, 0, 500)) &&
+        (!('scheduleLabel' in d) || d.scheduleLabel == null || isValidString(d.scheduleLabel, 0, 80)) &&
+        (!('durationLabel' in d) || d.durationLabel == null || isValidString(d.durationLabel, 0, 40)) &&
+        d.status in ['DRAFT', 'PUBLISHED', 'UNPUBLISHED', 'ARCHIVED'] &&
+        isValidString(d.ownerUid, 1, 128) &&
+        (!('ownerName' in d) || d.ownerName == null || isValidString(d.ownerName, 0, 100)) &&
+        isValidString(d.teacherUid, 1, 128) &&
+        isValidStringList(d.authorizedUids, 500) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidNotice(d) {
+      return isValidString(d.title, 2, 160) &&
+        isValidString(d.description, 2, 1500) &&
+        d.targetScope in ['PLATFORM', 'BATCH'] &&
+        (!('batchId' in d) || d.batchId == null || isValidString(d.batchId, 0, 128)) &&
+        (!('targetLabel' in d) || d.targetLabel == null || isValidString(d.targetLabel, 0, 120)) &&
+        d.priority in ['HIGH', 'NORMAL', 'EXAM'] &&
+        (!('expiryLabel' in d) || d.expiryLabel == null || isValidString(d.expiryLabel, 0, 60)) &&
+        d.archived is bool &&
+        isValidString(d.ownerUid, 1, 128) &&
+        (!('createdByName' in d) || d.createdByName == null || isValidString(d.createdByName, 0, 100)) &&
+        isValidStringList(d.authorizedUids, 500) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidDoubt(d) {
+      return isValidString(d.courseId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        isValidString(d.subject, 1, 80) &&
+        (!('chapter' in d) || d.chapter == null || isValidString(d.chapter, 0, 120)) &&
+        isValidString(d.studentUid, 1, 128) &&
+        isValidString(d.studentName, 1, 100) &&
+        isValidString(d.teacherUid, 1, 128) &&
+        isValidString(d.question, 3, 1000) &&
+        (!('teacherReply' in d) || d.teacherReply == null || isValidString(d.teacherReply, 0, 1500)) &&
+        (!('replyBy' in d) || d.replyBy == null || isValidString(d.replyBy, 0, 100)) &&
+        d.status in ['OPEN', 'ANSWERED', 'RESOLVED'] &&
+        isValidStringList(d.authorizedUids, 500) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidAssignment(d) {
+      return isValidString(d.courseId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        isValidString(d.subject, 1, 80) &&
+        (!('chapter' in d) || d.chapter == null || isValidString(d.chapter, 0, 120)) &&
+        isValidString(d.title, 2, 160) &&
+        (!('description' in d) || d.description == null || isValidString(d.description, 0, 1000)) &&
+        d.totalMarks is int && d.totalMarks >= 1 && d.totalMarks <= 500 &&
+        isValidString(d.deadline, 2, 80) &&
+        isValidString(d.teacherUid, 1, 128) &&
+        isValidStringList(d.authorizedUids, 500) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidSubmission(d) {
+      return isValidString(d.assignmentId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        isValidString(d.studentUid, 1, 128) &&
+        isValidString(d.studentName, 1, 100) &&
+        isValidString(d.teacherUid, 1, 128) &&
+        isValidString(d.answerNote, 1, 1500) &&
+        d.status in ['SUBMITTED', 'EVALUATED'] &&
+        (!('marksObtained' in d) || d.marksObtained == null || (d.marksObtained is int && d.marksObtained >= 0 && d.marksObtained <= 500)) &&
+        (!('feedback' in d) || d.feedback == null || isValidString(d.feedback, 0, 1000)) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidEnrollment(d) {
+      return isValidString(d.studentUid, 1, 128) &&
+        (!('studentName' in d) || d.studentName == null || isValidString(d.studentName, 0, 100)) &&
+        isValidString(d.courseId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        d.status in ['ACTIVE', 'REMOVED'] &&
+        isValidString(d.assignedBy, 1, 128) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidTeacherAssignment(d) {
+      return isValidString(d.teacherUid, 1, 128) &&
+        (!('teacherName' in d) || d.teacherName == null || isValidString(d.teacherName, 0, 100)) &&
+        isValidString(d.courseId, 1, 128) &&
+        isValidString(d.batchId, 1, 128) &&
+        d.status in ['ACTIVE', 'REMOVED'] &&
+        isValidString(d.assignedBy, 1, 128) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidAuditLog(d) {
+      return isValidString(d.actorUid, 1, 128) &&
+        d.actorRole in ['ADMIN', 'TEACHER', 'STUDENT'] &&
+        isValidString(d.action, 2, 80) &&
+        isValidString(d.targetType, 2, 60) &&
+        (!('targetId' in d) || d.targetId == null || isValidString(d.targetId, 0, 128)) &&
+        isValidString(d.summary, 2, 400) &&
+        isValidTimestamp(d.createdAt);
+    }
+
+    function isValidTestAttempt(d) {
+      return isValidString(d.userId, 1, 128) &&
+        isValidString(d.testId, 1, 128) &&
+        isValidString(d.testTitle, 1, 160) &&
+        d.score is int && d.score >= 0 &&
+        d.totalMarks is int && d.totalMarks >= 1 &&
+        isValidTimestamp(d.createdAt);
+    }
+
+    // --- ADMINS ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // --- USERS (Zero Self-Escalation + PII Protected) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      // Self-registration strictly forbids ADMIN role & forbids self-approving TEACHER
+      allow create: if isValidId(userId) && isSignedIn() && isValidUserProfile(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(userId) &&
+          incoming().uid == request.auth.uid &&
+          incoming().keys().hasAll(['uid', 'userCode', 'name', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['uid', 'userCode', 'name', 'email', 'mobile', 'role', 'status', 'board', 'className', 'specialization', 'enrolledBatchIds', 'assignedBatchIds', 'createdAt', 'updatedAt']) &&
+          (
+            (incoming().role == 'STUDENT' && incoming().status == 'ACTIVE') ||
+            (incoming().role == 'TEACHER' && incoming().status == 'PENDING_APPROVAL')
+          ) &&
+          (!('enrolledBatchIds' in incoming()) || incoming().enrolledBatchIds.size() == 0) &&
+          (!('assignedBatchIds' in incoming()) || incoming().assignedBatchIds.size() == 0)
+        )
+      );
+
+      // Users can update only non-RBAC contact/profile fields; only Admin changes role/status/batches
+      allow update: if isValidId(userId) && isSignedIn() && isValidUserProfile(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(userId) &&
+          incoming().uid == existing().uid &&
+          incoming().role == existing().role &&
+          incoming().status == existing().status &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mobile', 'specialization', 'updatedAt'])
+        )
+      );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Subcollection: Private Settings
+      match /settings/{prefId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create, update: if isValidId(prefId) && (isOwner(userId) || isAdmin()) && isValidUserSettings(incoming());
+        allow delete: if isValidId(prefId) && isAdmin();
+      }
+
+      // Subcollection: User Notifications
+      match /notifications/{notifId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) &&
+          incoming().userId == userId && (isAdmin() || isActiveTeacher());
+        allow update: if isValidId(notifId) && isValidNotification(incoming()) && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().userId == existing().userId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']))
+        );
+        allow delete: if isValidId(notifId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: Test Attempts
+      match /testAttempts/{attemptId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(attemptId) && isOwner(userId) &&
+          incoming().userId == request.auth.uid && isValidTestAttempt(incoming());
+        allow update, delete: if isValidId(attemptId) && isAdmin();
+      }
+    }
+
+    // --- ACADEMIC HIERARCHY: BOARDS, CLASSES, COURSES ---
+    match /boards/{boardId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isValidId(boardId) && isAdmin() && isValidBoard(incoming());
+      allow delete: if isValidId(boardId) && isAdmin();
+    }
+
+    match /classes/{classId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isValidId(classId) && isAdmin() && isValidAcademicClass(incoming());
+      allow delete: if isValidId(classId) && isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow get, list: if isSignedIn();
+      allow create: if isValidId(courseId) && isAdmin() && isValidCourse(incoming()) &&
+        incoming().ownerUid == request.auth.uid;
+      allow update: if isValidId(courseId) && isAdmin() && isValidCourse(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(courseId) && isAdmin();
+    }
+
+    // --- BATCHES (Strict Membership Isolation) ---
+    match /batches/{batchId} {
+      allow get: if isValidId(batchId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        request.auth.uid in resource.data.authorizedUids
+      );
+      allow create: if isValidId(batchId) && isAdmin() && isValidBatch(incoming()) &&
+        exists(/databases/$(database)/documents/courses/$(incoming().courseId));
+      allow update: if isValidId(batchId) && isAdmin() && isValidBatch(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(batchId) && isAdmin();
+    }
+
+    // --- ENROLLMENTS & TEACHER ASSIGNMENTS (Admin Managed) ---
+    match /enrollments/{enrollmentId} {
+      allow get: if isValidId(enrollmentId) && isSignedIn() && (isAdmin() || existing().studentUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.studentUid == request.auth.uid);
+      allow create, update: if isValidId(enrollmentId) && isAdmin() && isValidEnrollment(incoming());
+      allow delete: if isValidId(enrollmentId) && isAdmin();
+    }
+
+    match /teacherAssignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && isSignedIn() && (isAdmin() || existing().teacherUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.teacherUid == request.auth.uid);
+      allow create, update: if isValidId(assignmentId) && isAdmin() && isValidTeacherAssignment(incoming());
+      allow delete: if isValidId(assignmentId) && isAdmin();
+    }
+
+    // --- CONTENTS (Strict Batch Isolation + Draft/Publish Protection) ---
+    match /contents/{contentId} {
+      allow get: if isValidId(contentId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        (request.auth.uid in existing().authorizedUids && existing().status == 'PUBLISHED')
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        (request.auth.uid in resource.data.authorizedUids && resource.data.status == 'PUBLISHED')
+      );
+      allow create: if isValidId(contentId) && isSignedIn() && isValidContentItem(incoming()) && (
+        isAdmin() ||
+        (
+          isActiveTeacher() &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().teacherUid == request.auth.uid &&
+          exists(/databases/$(database)/documents/batches/$(incoming().batchId)) &&
+          get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.teacherUid == request.auth.uid
+        )
+      );
+      allow update: if isValidId(contentId) && isSignedIn() && isValidContentItem(incoming()) && (
+        isAdmin() ||
+        (
+          isActiveTeacher() &&
+          existing().teacherUid == request.auth.uid &&
+          incoming().teacherUid == existing().teacherUid &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().batchId == existing().batchId &&
+          incoming().courseId == existing().courseId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'subject', 'chapter', 'topic', 'contentType',
+            'definitionHighlight', 'formulaHighlight', 'resourceUrl', 'scheduleLabel',
+            'durationLabel', 'status', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(contentId) && (isAdmin() || (isActiveTeacher() && existing().teacherUid == request.auth.uid));
+    }
+
+    // --- NOTICES (Platform or Isolated Batch) ---
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && isSignedIn() && (
+        isAdmin() ||
+        existing().targetScope == 'PLATFORM' ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.targetScope == 'PLATFORM' ||
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.authorizedUids
+      );
+      allow create: if isValidId(noticeId) && isSignedIn() && isValidNotice(incoming()) && (
+        isAdmin() ||
+        (
+          isActiveTeacher() &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().targetScope == 'BATCH' &&
+          exists(/databases/$(database)/documents/batches/$(incoming().batchId)) &&
+          get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.teacherUid == request.auth.uid
+        )
+      );
+      allow update: if isValidId(noticeId) && isSignedIn() && isValidNotice(incoming()) && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().ownerUid == request.auth.uid &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'priority', 'expiryLabel', 'archived', 'updatedAt']))
+      );
+      allow delete: if isValidId(noticeId) && (isAdmin() || (isActiveTeacher() && existing().ownerUid == request.auth.uid));
+    }
+
+    // --- DOUBTS (Strict Batch Isolation) ---
+    match /doubts/{doubtId} {
+      allow get: if isValidId(doubtId) && isSignedIn() && (
+        isAdmin() ||
+        existing().studentUid == request.auth.uid ||
+        existing().teacherUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.studentUid == request.auth.uid ||
+        resource.data.teacherUid == request.auth.uid ||
+        request.auth.uid in resource.data.authorizedUids
+      );
+      allow create: if isValidId(doubtId) && isSignedIn() && isValidDoubt(incoming()) &&
+        incoming().studentUid == request.auth.uid &&
+        incoming().status == 'OPEN' &&
+        exists(/databases/$(database)/documents/batches/$(incoming().batchId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.authorizedUids;
+      allow update: if isValidId(doubtId) && isSignedIn() && isValidDoubt(incoming()) && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+          incoming().studentUid == existing().studentUid &&
+          incoming().batchId == existing().batchId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['teacherReply', 'replyBy', 'status', 'updatedAt']))
+      );
+      allow delete: if isValidId(doubtId) && isAdmin();
+    }
+
+    // --- ASSIGNMENTS & SUBMISSIONS ---
+    match /assignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        request.auth.uid in resource.data.authorizedUids
+      );
+      allow create: if isValidId(assignmentId) && isSignedIn() && isValidAssignment(incoming()) && (
+        isAdmin() ||
+        (isActiveTeacher() && incoming().teacherUid == request.auth.uid &&
+          exists(/databases/$(database)/documents/batches/$(incoming().batchId)) &&
+          get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.teacherUid == request.auth.uid)
+      );
+      allow update: if isValidId(assignmentId) && isSignedIn() && isValidAssignment(incoming()) && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+          incoming().teacherUid == existing().teacherUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'totalMarks', 'deadline', 'updatedAt']))
+      );
+      allow delete: if isValidId(assignmentId) && (isAdmin() || (isActiveTeacher() && existing().teacherUid == request.auth.uid));
+
+      match /submissions/{studentUid} {
+        allow get: if isValidId(studentUid) && isSignedIn() && (
+          isAdmin() || isOwner(studentUid) || existing().teacherUid == request.auth.uid
+        );
+        allow list: if isSignedIn() && (
+          isAdmin() ||
+          resource.data.teacherUid == request.auth.uid ||
+          resource.data.studentUid == request.auth.uid
+        );
+        allow create: if isValidId(studentUid) && isOwner(studentUid) && isValidSubmission(incoming()) &&
+          incoming().studentUid == request.auth.uid && incoming().status == 'SUBMITTED';
+        allow update: if isValidId(studentUid) && isValidSubmission(incoming()) && (
+          isAdmin() ||
+          (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+            incoming().studentUid == existing().studentUid &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'marksObtained', 'feedback', 'updatedAt']))
+        );
+        allow delete: if isValidId(studentUid) && isAdmin();
+      }
+    }
+
+    // --- AUDIT LOGS (Append-Only, Admin Read) ---
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) && isSignedIn() && isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        (isAdmin() || isActiveTeacher());
+      allow update, delete: if false;
+    }
+
+    // --- PART 3: LIVE CHAT (Isolated per Batch, Moderated by Teacher/Admin) ---
+    match /liveChats/{messageId} {
+      allow get: if isValidId(messageId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        request.auth.uid in resource.data.authorizedUids
+      );
+      allow create: if isValidId(messageId) && isSignedIn() &&
+        incoming().senderUid == request.auth.uid &&
+        isValidString(incoming().classId, 1, 128) &&
+        isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().teacherUid, 1, 128) &&
+        isValidString(incoming().senderName, 1, 100) &&
+        incoming().senderRole in ['ADMIN', 'TEACHER', 'STUDENT'] &&
+        isValidString(incoming().message, 1, 500) &&
+        incoming().pinned == false &&
+        incoming().deleted == false &&
+        isValidStringList(incoming().authorizedUids, 500) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        (
+          isAdmin() ||
+          (exists(/databases/$(database)/documents/batches/$(incoming().batchId)) &&
+            (request.auth.uid == get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.teacherUid ||
+             (request.auth.uid in get(/databases/$(database)/documents/batches/$(incoming().batchId)).data.authorizedUids &&
+              (!exists(/databases/$(database)/documents/batchModeration/$(incoming().batchId)) ||
+               (!(request.auth.uid in get(/databases/$(database)/documents/batchModeration/$(incoming().batchId)).data.mutedUids) &&
+                !(request.auth.uid in get(/databases/$(database)/documents/batchModeration/$(incoming().batchId)).data.blockedUids))))))
+        );
+      allow update: if isValidId(messageId) && isSignedIn() && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+          incoming().senderUid == existing().senderUid &&
+          incoming().batchId == existing().batchId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'deleted', 'updatedAt']))
+      );
+      allow delete: if isValidId(messageId) && (isAdmin() || (isActiveTeacher() && existing().teacherUid == request.auth.uid));
+    }
+
+    // --- PART 3: BATCH MODERATION (Muted/Blocked Users managed by Teacher/Admin) ---
+    match /batchModeration/{batchId} {
+      allow get: if isValidId(batchId) && isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/batches/$(batchId)) &&
+          (get(/databases/$(database)/documents/batches/$(batchId)).data.teacherUid == request.auth.uid ||
+           request.auth.uid in get(/databases/$(database)/documents/batches/$(batchId)).data.authorizedUids))
+      );
+      allow list: if isAdmin();
+      allow create, update: if isValidId(batchId) && isSignedIn() && (
+        isAdmin() ||
+        (isActiveTeacher() &&
+          exists(/databases/$(database)/documents/batches/$(batchId)) &&
+          get(/databases/$(database)/documents/batches/$(batchId)).data.teacherUid == request.auth.uid)
+      ) && isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().teacherUid, 1, 128) &&
+        isValidStringList(incoming().mutedUids, 500) &&
+        isValidStringList(incoming().blockedUids, 500) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(batchId) && isAdmin();
+    }
+
+    // --- PART 3: ATTENDANCE ---
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        existing().studentUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        resource.data.studentUid == request.auth.uid
+      );
+      allow create, update: if isValidId(recordId) && isSignedIn() && (
+        isAdmin() || (isActiveTeacher() && incoming().teacherUid == request.auth.uid)
+      ) &&
+        isValidString(incoming().classId, 1, 128) &&
+        isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().studentUid, 1, 128) &&
+        incoming().status in ['PRESENT', 'ABSENT', 'LATE'] &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    // --- PART 3: AI ANALYSES (Teacher Review Gate: Students only see PUBLISHED) ---
+    match /aiAnalyses/{analysisId} {
+      allow get: if isValidId(analysisId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        (request.auth.uid in existing().authorizedUids && existing().status == 'PUBLISHED')
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        (request.auth.uid in resource.data.authorizedUids && resource.data.status == 'PUBLISHED')
+      );
+      allow create: if isValidId(analysisId) && isSignedIn() && (
+        isAdmin() || (isActiveTeacher() && incoming().teacherUid == request.auth.uid)
+      ) &&
+        isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().title, 2, 160) &&
+        incoming().status in ['PENDING', 'PROCESSING', 'NEEDS_REVIEW', 'APPROVED', 'PUBLISHED', 'FAILED'] &&
+        isValidStringList(incoming().authorizedUids, 500) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(analysisId) && isSignedIn() && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+          incoming().teacherUid == existing().teacherUid &&
+          incoming().batchId == existing().batchId)
+      ) &&
+        incoming().status in ['PENDING', 'PROCESSING', 'NEEDS_REVIEW', 'APPROVED', 'PUBLISHED', 'FAILED'] &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(analysisId) && (isAdmin() || (isActiveTeacher() && existing().teacherUid == request.auth.uid));
+    }
+
+    // --- PART 3: CUSTOM TESTS (Teacher Created, Draft/Published) ---
+    match /customTests/{testId} {
+      allow get: if isValidId(testId) && isSignedIn() && (
+        isAdmin() ||
+        existing().teacherUid == request.auth.uid ||
+        (request.auth.uid in existing().authorizedUids && existing().status == 'PUBLISHED')
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.teacherUid == request.auth.uid ||
+        (request.auth.uid in resource.data.authorizedUids && resource.data.status == 'PUBLISHED')
+      );
+      allow create: if isValidId(testId) && isSignedIn() && (
+        isAdmin() || (isActiveTeacher() && incoming().teacherUid == request.auth.uid)
+      ) &&
+        isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().title, 2, 160) &&
+        incoming().status in ['DRAFT', 'PUBLISHED', 'ARCHIVED'] &&
+        isValidStringList(incoming().authorizedUids, 500) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(testId) && isSignedIn() && (
+        isAdmin() ||
+        (isActiveTeacher() && existing().teacherUid == request.auth.uid &&
+          incoming().teacherUid == existing().teacherUid &&
+          incoming().batchId == existing().batchId)
+      ) &&
+        isValidString(incoming().batchId, 1, 128) &&
+        isValidString(incoming().title, 2, 160) &&
+        incoming().status in ['DRAFT', 'PUBLISHED', 'ARCHIVED'] &&
+        isValidStringList(incoming().authorizedUids, 500) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(testId) && (isAdmin() || (isActiveTeacher() && existing().teacherUid == request.auth.uid));
+    }
+
+    // --- PART 3: WATCH HISTORY (Private per Student) ---
+    match /watchHistory/{historyId} {
+      allow get: if isValidId(historyId) && isSignedIn() && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create, update: if isValidId(historyId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        isValidString(incoming().contentId, 1, 128) &&
+        incoming().watchedPercent is int && incoming().watchedPercent >= 0 && incoming().watchedPercent <= 100 &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(historyId) && (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    // =========================================================================
+    // PART 4: EDUCATIONAL CREATOR PLATFORM (Zero-Trust + Unique Handle Safety)
+    // =========================================================================
+
+    function isValidHandleId(handle) {
+      return handle is string && handle.size() >= 3 && handle.size() <= 28 &&
+        handle.matches('^[a-z0-9_]+$');
+    }
+
+    function isValidChannel(d) {
+      return isValidString(d.ownerUid, 1, 128) &&
+        isValidHandleId(d.handle) &&
+        isValidString(d.channelName, 2, 80) &&
+        (!('description' in d) || d.description == null || isValidString(d.description, 0, 1200)) &&
+        isValidString(d.language, 1, 40) &&
+        isValidString(d.category, 1, 60) &&
+        (!('specialization' in d) || d.specialization == null || isValidString(d.specialization, 0, 120)) &&
+        (!('educationLevel' in d) || d.educationLevel == null || isValidString(d.educationLevel, 0, 60)) &&
+        (!('socialLink' in d) || d.socialLink == null || isValidString(d.socialLink, 0, 240)) &&
+        (!('avatarTheme' in d) || d.avatarTheme == null || isValidString(d.avatarTheme, 0, 24)) &&
+        (!('bannerTheme' in d) || d.bannerTheme == null || isValidString(d.bannerTheme, 0, 24)) &&
+        d.verified is bool &&
+        (!('commentsEnabled' in d) || d.commentsEnabled is bool) &&
+        d.isPublic is bool &&
+        d.status in ['ACTIVE', 'SUSPENDED'] &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidCreatorVideo(d) {
+      return isValidHandleId(d.channelId) &&
+        (!('channelHandle' in d) || d.channelHandle == null || isValidString(d.channelHandle, 0, 32)) &&
+        (!('channelName' in d) || d.channelName == null || isValidString(d.channelName, 0, 80)) &&
+        isValidString(d.ownerUid, 1, 128) &&
+        d.kind in ['VIDEO', 'SHORT', 'LIVE'] &&
+        isValidString(d.title, 2, 160) &&
+        (!('description' in d) || d.description == null || isValidString(d.description, 0, 2000)) &&
+        (!('videoUrl' in d) || d.videoUrl == null || isValidString(d.videoUrl, 0, 500)) &&
+        (!('thumbnailKey' in d) || d.thumbnailKey == null || isValidString(d.thumbnailKey, 0, 40)) &&
+        (!('subject' in d) || d.subject == null || isValidString(d.subject, 0, 60)) &&
+        (!('educationLevel' in d) || d.educationLevel == null || isValidString(d.educationLevel, 0, 60)) &&
+        (!('chapter' in d) || d.chapter == null || isValidString(d.chapter, 0, 120)) &&
+        (!('topic' in d) || d.topic == null || isValidString(d.topic, 0, 120)) &&
+        (!('language' in d) || d.language == null || isValidString(d.language, 0, 40)) &&
+        (!('tags' in d) || isValidStringList(d.tags, 15)) &&
+        (!('playlistId' in d) || d.playlistId == null || isValidString(d.playlistId, 0, 128)) &&
+        (!('courseId' in d) || d.courseId == null || isValidString(d.courseId, 0, 128)) &&
+        d.visibility in ['PUBLIC', 'UNLISTED', 'PRIVATE'] &&
+        d.status in ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'LIVE_NOW', 'ENDED', 'ARCHIVED'] &&
+        (!('scheduleLabel' in d) || d.scheduleLabel == null || isValidString(d.scheduleLabel, 0, 80)) &&
+        (!('durationLabel' in d) || d.durationLabel == null || isValidString(d.durationLabel, 0, 40)) &&
+        (!('commentsEnabled' in d) || d.commentsEnabled is bool) &&
+        (!('transcript' in d) || d.transcript == null || isValidString(d.transcript, 0, 6000)) &&
+        (!('notesText' in d) || d.notesText == null || isValidString(d.notesText, 0, 4000)) &&
+        (!('chaptersJson' in d) || d.chaptersJson == null || isValidString(d.chaptersJson, 0, 4000)) &&
+        (!('quizJson' in d) || d.quizJson == null || isValidString(d.quizJson, 0, 6000)) &&
+        isValidTimestamp(d.createdAt) &&
+        isValidTimestamp(d.updatedAt);
+    }
+
+    // --- CHANNELS (Public Read Only for ACTIVE + isPublic, Zero Self-Verification) ---
+    match /channels/{channelId} {
+      allow get: if isValidHandleId(channelId) && (
+        (resource.data.isPublic == true && resource.data.status == 'ACTIVE') ||
+        isOwner(resource.data.ownerUid) ||
+        isAdmin()
+      );
+      allow list: if (resource.data.isPublic == true && resource.data.status == 'ACTIVE') ||
+        isOwner(resource.data.ownerUid) ||
+        isAdmin();
+      allow create: if isValidHandleId(channelId) && isSignedIn() && isValidChannel(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().handle == channelId &&
+        incoming().verified == false &&
+        incoming().status == 'ACTIVE';
+      allow update: if isValidHandleId(channelId) && isSignedIn() && isValidChannel(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(existing().ownerUid) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().handle == existing().handle &&
+          incoming().verified == existing().verified &&
+          incoming().status == existing().status &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'channelName', 'description', 'language', 'category', 'specialization',
+            'educationLevel', 'socialLink', 'avatarTheme', 'bannerTheme',
+            'commentsEnabled', 'isPublic', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidHandleId(channelId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    // --- CHANNEL SUBSCRIBERS (Public Read for Accurate Real Counts? No: Owner/Subscriber/Admin + Public Read only non-PII doc count) ---
+    match /channelSubscribers/{subId} {
+      allow get: if isValidId(subId) && (
+        isSignedIn() && (isAdmin() || existing().subscriberUid == request.auth.uid || existing().ownerUid == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() || resource.data.subscriberUid == request.auth.uid || resource.data.ownerUid == request.auth.uid
+      );
+      allow create: if isValidId(subId) && isSignedIn() &&
+        incoming().subscriberUid == request.auth.uid &&
+        isValidHandleId(incoming().channelId) &&
+        isValidString(incoming().ownerUid, 1, 128) &&
+        subId == (incoming().channelId + '_' + request.auth.uid) &&
+        isValidTimestamp(incoming().createdAt);
+      allow update: if isValidId(subId) && isSignedIn() &&
+        isOwner(existing().subscriberUid) &&
+        incoming().subscriberUid == existing().subscriberUid &&
+        incoming().channelId == existing().channelId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['notifEnabled']);
+      allow delete: if isValidId(subId) && (isAdmin() || isOwner(existing().subscriberUid));
+    }
+
+    // --- CREATOR VIDEOS, SHORTS & LIVE (Public Read Strictly for PUBLIC + Published/Live/Ended/Scheduled) ---
+    match /creatorVideos/{videoId} {
+      allow get: if isValidId(videoId) && (
+        (resource.data.visibility == 'PUBLIC' && resource.data.status in ['PUBLISHED', 'LIVE_NOW', 'ENDED', 'SCHEDULED']) ||
+        (isSignedIn() && (isAdmin() || isOwner(resource.data.ownerUid) ||
+          (resource.data.visibility == 'UNLISTED' && resource.data.status in ['PUBLISHED', 'LIVE_NOW', 'ENDED'])))
+      );
+      allow list: if (resource.data.visibility == 'PUBLIC' && resource.data.status in ['PUBLISHED', 'LIVE_NOW', 'ENDED', 'SCHEDULED']) ||
+        (isSignedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid));
+      allow create: if isValidId(videoId) && isSignedIn() && isValidCreatorVideo(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        exists(/databases/$(database)/documents/channels/$(incoming().channelId)) &&
+        get(/databases/$(database)/documents/channels/$(incoming().channelId)).data.ownerUid == request.auth.uid;
+      allow update: if isValidId(videoId) && isSignedIn() && isValidCreatorVideo(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(existing().ownerUid) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().channelId == existing().channelId &&
+          incoming().createdAt == existing().createdAt
+        )
+      );
+      allow delete: if isValidId(videoId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    // --- VIDEO LIKES (Deduplicated Per User) ---
+    match /videoLikes/{likeId} {
+      allow get: if isValidId(likeId) && isSignedIn();
+      allow list: if isSignedIn() && (
+        isAdmin() || resource.data.userId == request.auth.uid || resource.data.ownerUid == request.auth.uid
+      );
+      allow create: if isValidId(likeId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        isValidString(incoming().videoId, 1, 128) &&
+        isValidString(incoming().ownerUid, 1, 128) &&
+        likeId == (incoming().videoId + '_' + request.auth.uid) &&
+        isValidTimestamp(incoming().createdAt);
+      allow delete: if isValidId(likeId) && (isAdmin() || isOwner(existing().userId));
+    }
+
+    // --- VIDEO COMMENTS (Threaded, Moderated by Channel Owner/Admin) ---
+    match /videoComments/{commentId} {
+      allow get, list: if resource.data.hidden == false ||
+        (isSignedIn() && (isAdmin() || resource.data.channelOwnerUid == request.auth.uid || resource.data.authorUid == request.auth.uid));
+      allow create: if isValidId(commentId) && isSignedIn() &&
+        incoming().authorUid == request.auth.uid &&
+        isValidString(incoming().videoId, 1, 128) &&
+        isValidHandleId(incoming().channelId) &&
+        isValidString(incoming().channelOwnerUid, 1, 128) &&
+        isValidString(incoming().authorName, 1, 100) &&
+        isValidString(incoming().text, 1, 600) &&
+        incoming().pinned == false &&
+        incoming().hidden == false &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(commentId) && isSignedIn() && (
+        isAdmin() ||
+        (isOwner(existing().channelOwnerUid) &&
+          incoming().authorUid == existing().authorUid &&
+          incoming().videoId == existing().videoId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'hidden', 'updatedAt'])) ||
+        (isOwner(existing().authorUid) &&
+          incoming().pinned == existing().pinned &&
+          incoming().hidden == existing().hidden &&
+          isValidString(incoming().text, 1, 600) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt']))
+      );
+      allow delete: if isValidId(commentId) && (isAdmin() || isOwner(existing().authorUid) || isOwner(existing().channelOwnerUid));
+    }
+
+    // --- CREATOR PLAYLISTS ---
+    match /creatorPlaylists/{playlistId} {
+      allow get: if isValidId(playlistId) && (
+        resource.data.visibility == 'PUBLIC' ||
+        (isSignedIn() && (isAdmin() || isOwner(resource.data.ownerUid) || resource.data.visibility == 'UNLISTED'))
+      );
+      allow list: if resource.data.visibility == 'PUBLIC' ||
+        (isSignedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid));
+      allow create: if isValidId(playlistId) && isSignedIn() &&
+        incoming().ownerUid == request.auth.uid &&
+        isValidHandleId(incoming().channelId) &&
+        isValidString(incoming().title, 2, 120) &&
+        incoming().visibility in ['PUBLIC', 'UNLISTED', 'PRIVATE'] &&
+        incoming().videoIds is list && incoming().videoIds.size() <= 100 &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(playlistId) && isSignedIn() && (
+        isAdmin() || (isOwner(existing().ownerUid) && incoming().ownerUid == existing().ownerUid && incoming().channelId == existing().channelId)
+      );
+      allow delete: if isValidId(playlistId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    // --- CREATOR COURSES (Free Structured Courses; Monetization Disabled) ---
+    match /creatorCourses/{courseId} {
+      allow get, list: if resource.data.status == 'PUBLISHED' ||
+        (isSignedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid));
+      allow create: if isValidId(courseId) && isSignedIn() &&
+        incoming().ownerUid == request.auth.uid &&
+        isValidHandleId(incoming().channelId) &&
+        isValidString(incoming().title, 2, 140) &&
+        incoming().pricingMode == 'FREE' &&
+        incoming().status in ['DRAFT', 'PUBLISHED'] &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(courseId) && isSignedIn() && (
+        isAdmin() || (isOwner(existing().ownerUid) && incoming().ownerUid == existing().ownerUid && incoming().pricingMode == 'FREE')
+      );
+      allow delete: if isValidId(courseId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    // --- CREATOR ENROLLMENTS (Private Progress per Student) ---
+    match /creatorEnrollments/{enrollId} {
+      allow get: if isValidId(enrollId) && isSignedIn() && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create, update: if isValidId(enrollId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        isValidString(incoming().courseId, 1, 128) &&
+        enrollId == (incoming().courseId + '_' + request.auth.uid) &&
+        incoming().progressPercent is int && incoming().progressPercent >= 0 && incoming().progressPercent <= 100 &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(enrollId) && (isAdmin() || isOwner(existing().userId));
+    }
+
+    // --- COMMUNITY POSTS & POLLS ---
+    match /communityPosts/{postId} {
+      allow get, list: if resource.data.status == 'PUBLISHED' ||
+        (isSignedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid));
+      allow create: if isValidId(postId) && isSignedIn() &&
+        incoming().ownerUid == request.auth.uid &&
+        isValidHandleId(incoming().channelId) &&
+        incoming().postType in ['ANNOUNCEMENT', 'TEXT', 'QUESTION', 'POLL'] &&
+        isValidString(incoming().body, 2, 1200) &&
+        incoming().status == 'PUBLISHED' &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(postId) && isSignedIn() && (
+        isAdmin() || (isOwner(existing().ownerUid) && incoming().ownerUid == existing().ownerUid)
+      );
+      allow delete: if isValidId(postId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    match /pollVotes/{voteId} {
+      allow get: if isValidId(voteId) && isSignedIn() && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create, update: if isValidId(voteId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        isValidString(incoming().postId, 1, 128) &&
+        voteId == (incoming().postId + '_' + request.auth.uid) &&
+        incoming().optionIndex is int && incoming().optionIndex >= 0 && incoming().optionIndex <= 10 &&
+        isValidTimestamp(incoming().createdAt);
+      allow delete: if isValidId(voteId) && (isAdmin() || isOwner(existing().userId));
+    }
+
+    // --- SAVED ITEMS (Private per User) ---
+    match /savedItems/{saveId} {
+      allow get: if isValidId(saveId) && isSignedIn() && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(saveId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        incoming().itemType in ['VIDEO', 'SHORT', 'PLAYLIST'] &&
+        isValidString(incoming().itemId, 1, 128) &&
+        isValidTimestamp(incoming().createdAt);
+      allow delete: if isValidId(saveId) && (isAdmin() || isOwner(existing().userId));
+    }
+
+    // --- CONTENT REPORTS (Safety & Moderation — Admin Read Only) ---
+    match /contentReports/{reportId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(reportId) && isSignedIn() &&
+        incoming().reporterUid == request.auth.uid &&
+        incoming().targetType in ['CHANNEL', 'VIDEO', 'COMMENT', 'POST'] &&
+        isValidString(incoming().targetId, 1, 128) &&
+        incoming().reason in ['IMPERSONATION', 'COPYRIGHT', 'SPAM', 'INAPPROPRIATE', 'OTHER'] &&
+        incoming().status == 'OPEN' &&
+        isValidTimestamp(incoming().createdAt);
+      allow update: if isValidId(reportId) && isAdmin();
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    // --- VIDEO VIEW EVENTS (Real Creator Analytics — Owner or Admin Read) ---
+    match /videoViewEvents/{eventId} {
+      allow get, list: if isSignedIn() && (
+        isAdmin() || resource.data.channelOwnerUid == request.auth.uid || resource.data.viewerUid == request.auth.uid
+      );
+      allow create: if isValidId(eventId) && isSignedIn() &&
+        incoming().viewerUid == request.auth.uid &&
+        isValidString(incoming().videoId, 1, 128) &&
+        isValidHandleId(incoming().channelId) &&
+        isValidString(incoming().channelOwnerUid, 1, 128) &&
+        incoming().watchSec is int && incoming().watchSec >= 0 && incoming().watchSec <= 28800 &&
+        isValidTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+  }
+}

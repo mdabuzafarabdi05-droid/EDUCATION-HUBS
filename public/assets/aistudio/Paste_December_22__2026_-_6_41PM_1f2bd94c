@@ -1,0 +1,1916 @@
+MASTER PROMPT — LIFE EDUCATION
+
+COMPLETE A TO Z MULTI-TEACHER ONLINE EDUCATION PLATFORM
+
+PROJECT GOAL — सबसे पहले प्रोजेक्ट को समझो
+
+मुझे एक Complete, Professional, Modern और Fully Functional Online Education Web Application बनाकर दो।
+
+यह केवल एक सामान्य Online Learning Website नहीं होगी। यह एक पूरा Digital Education Management System होगा, जिसमें एक Admin कई Teachers को Manage कर सकेगा, कई Courses और Batches चला सकेगा और Students अपने Enrolled Courses में पढ़ाई कर सकेंगे।
+
+इसका मुख्य उद्देश्य है:
+
+- एक Admin पूरे Platform को नियंत्रित कर सके।
+- कई Teachers अपने-अपने Courses और Batches में पढ़ा सकें।
+- Students अपने Enrolled Courses और Batches में पढ़ सकें।
+- हर Course और Batch का अपना अलग Workspace हो।
+- Live Classes और Recorded Classes वास्तविक रूप से काम करें।
+- Notes, PDFs, Tests, Assignments और Doubts का पूरा सिस्टम हो।
+- AI की मदद से Videos का Analysis और Study Material तैयार हो।
+- Mobile और Desktop दोनों पर पूरी Application सही चले।
+- हर Module दूसरे Modules से सही तरीके से जुड़ा हो।
+- किसी भी Course या Batch का Data दूसरे Course या Batch में न मिले।
+
+यह प्रोजेक्ट LIFE EDUCATION नाम से बनाया जा सकता है। Application का नाम, Logo, Theme और Branding Admin Settings से बदलने योग्य रखो।
+
+सबसे महत्वपूर्ण बात:
+
+मुझे केवल Frontend Design, Static Dashboard, खाली Files या दिखावटी Buttons नहीं चाहिए। मुझे ऐसा वास्तविक System चाहिए जिसमें User Login करे, Data Database में Save हो, Teacher Content Upload करे, Student उसे देखे, Live Class चले और सभी Features वास्तविक रूप से काम करें।
+
+---
+
+PART 1 — PROJECT DEVELOPMENT RULES
+
+1.1 सबसे पहले Existing Project का पूरा Analysis करो
+
+यदि Project पहले से मौजूद है तो सबसे पहले:
+
+1. पूरी File Structure देखो।
+2. मौजूदा Frontend और Backend समझो।
+3. Database और उसकी Tables जाँचो।
+4. पहले से बने Features की जाँच करो।
+5. Existing Components और Working Functions पहचानो।
+6. पहले से मौजूद Videos, PDFs, Images और अन्य Assets की जाँच करो।
+7. Project में मौजूद Errors और Missing Features पहचानो।
+8. Existing Working Features को बिना कारण Delete या Replace मत करो।
+9. पहले से उपलब्ध Data और Configuration को सुरक्षित रखो।
+10. फिर एक Proper Development Plan तैयार करो।
+
+अगर Project नया है तो शुरुआत से सही Architecture तैयार करो।
+
+1.2 Development का तरीका
+
+हर Feature को इस क्रम में बनाओ:
+
+- Frontend Interface
+- Backend API
+- Database Structure
+- Authentication और Permission
+- File या Media Handling
+- Real-Time Connection जहाँ जरूरी हो
+- Error Handling
+- Testing
+
+किसी Feature को सिर्फ इसलिए Complete मत बताना क्योंकि उसका Button दिखाई दे रहा है।
+
+हर Button का वास्तविक काम होना चाहिए।
+
+उदाहरण:
+
+अगर Teacher के Dashboard में Upload Video Button है तो वह वास्तविक Video Upload करे, Database में Metadata Save करे, Processing Status दिखाए और सही Batch के Students को Video उपलब्ध कराए।
+
+अगर Live Class Button है तो वास्तविक Streaming Service से जुड़कर Live Class शुरू करे।
+
+अगर कोई External Service अभी Connect नहीं है तो स्पष्ट रूप से Integration Pending या Demo Mode दिखाओ।
+
+---
+
+PART 2 — APPLICATION STRUCTURE
+
+Application में तीन मुख्य Panels होंगे:
+
+1. Admin Panel
+2. Teacher Panel
+3. Student Panel
+
+इन तीनों के Dashboard, Navigation, Permissions और उपलब्ध Features अलग-अलग होंगे।
+
+2.1 Admin Panel
+
+Admin पूरे Platform का Owner और Controller होगा।
+
+Admin के पास:
+
+- User Management
+- Teacher Management
+- Student Management
+- Board Management
+- Class Management
+- Stream Management
+- Course Management
+- Batch Management
+- Subject Management
+- Chapter Management
+- Live Class Management
+- Recorded Class Management
+- Notes और PDF Management
+- Test Management
+- Assignment Management
+- Notice Management
+- Notification Management
+- AI Settings
+- Media Library
+- Payment या Enrollment Management, यदि लागू हो
+- Reports और Analytics
+- Website Settings
+- Security Settings
+- Integration Settings
+
+सभी Modules का अधिकार होगा।
+
+Admin किसी Teacher को किसी Course और Batch में Assign कर सकेगा।
+
+Admin किसी Student को किसी Course और Batch में Enroll कर सकेगा।
+
+Admin किसी भी Teacher या Student का Account Suspend, Activate या Update कर सकेगा।
+
+---
+
+PART 3 — ROLE-BASED LOGIN AND AUTHENTICATION SYSTEM
+
+यह पूरे Application का सबसे महत्वपूर्ण हिस्सा है।
+
+3.1 अलग-अलग Account System
+
+तीन प्रकार के Users होंगे:
+
+A. Admin
+B. Teacher
+C. Student
+
+हर User का अपना Unique User ID होगा।
+
+हर Account के साथ Database में Role Save होगा।
+
+उदाहरण:
+
+- User ID: ADM001 — Admin
+- User ID: TCH001 — Teacher
+- User ID: STD001 — Student
+
+यह केवल उदाहरण हैं। वास्तविक IDs सिस्टम द्वारा Unique बनाई जाएँ।
+
+3.2 Login कैसे काम करेगा?
+
+एक Secure Login Page बनाओ।
+
+Login के लिए:
+
+- Mobile Number या Email
+- Password
+- OTP Login जहाँ उपलब्ध हो
+- Forgot Password
+- Reset Password
+- Logout
+- Session Management
+
+Login के समय Backend Database में User की पहचान करेगा।
+
+फिर Server उसके Role और Account Status की जाँच करेगा।
+
+यदि User Admin है तो Admin Dashboard खुलेगा।
+
+यदि User Teacher है तो Teacher Dashboard खुलेगा।
+
+यदि User Student है तो Student Dashboard खुलेगा।
+
+सिर्फ Frontend पर Role चुनकर किसी को अधिकार नहीं मिलना चाहिए।
+
+Server ही अंतिम Permission तय करेगा।
+
+3.3 Teacher Account Creation
+
+Teacher खुद Registration Form भर सकता है, लेकिन उसे तुरंत Teaching Permission नहीं मिलेगी।
+
+Workflow:
+
+1. Teacher Registration करेगा।
+2. अपना नाम, Email, Mobile Number और जरूरी जानकारी देगा।
+3. Account Pending Approval में जाएगा।
+4. Admin Registration देखेगा।
+5. Admin Approve या Reject करेगा।
+6. Approve होने के बाद Admin Teacher को Course और Batch Assign करेगा।
+7. Teacher Login करके केवल Assigned Courses और Batches देख सकेगा।
+
+Admin चाहे तो सीधे Teacher Account भी बना सकेगा।
+
+3.4 Student Account Creation
+
+Student के लिए अलग Registration या Admin-Created Account System होगा।
+
+Workflow:
+
+1. Student Account बनाएगा या Admin Account बनाएगा।
+2. Student की पहचान Verify होगी।
+3. Admin या Enrollment System उसे Course में Enroll करेगा।
+4. Course के अंदर उचित Batch Assign होगा।
+5. Student Login करेगा।
+6. Student को केवल उसके Enrolled Courses और Batches दिखाई देंगे।
+
+3.5 Permission System
+
+Student कभी भी खुद को Teacher या Admin नहीं बना सके।
+
+Teacher किसी दूसरे Teacher के Account में प्रवेश नहीं कर सके।
+
+Teacher किसी दूसरे Teacher के Private Course को बिना Permission Edit न कर सके।
+
+Student किसी भी प्रकार का Teaching Content Upload या Publish नहीं कर सके।
+
+सभी Permissions Backend पर लागू हों।
+
+Direct URL, API Request या Browser Inspection से Permission Bypass नहीं होना चाहिए।
+
+---
+
+PART 4 — COURSE AND BATCH MANAGEMENT
+
+यह Application का सबसे महत्वपूर्ण Data Structure होगा।
+
+Course और Batch को कभी एक ही चीज मत समझना।
+
+Course एक मुख्य Learning Program होगा।
+
+एक Course के अंदर कई अलग-अलग Batches हो सकते हैं।
+
+एक Teacher कई Courses और Batches में पढ़ा सकता है।
+
+एक Student कई Courses और Batches में Enroll हो सकता है।
+
+4.1 Education Hierarchy
+
+एक Configurable Academic Structure बनाओ:
+
+Board
+→ Class
+→ Stream
+→ Course
+→ Batch
+→ Subject
+→ Chapter
+→ Topic
+→ Subtopic
+→ Learning Content
+
+हर Board और Class के अनुसार अलग Subjects और Academic Structure बनाया जा सके।
+
+उदाहरण:
+
+Bihar Board
+→ Class 10
+→ Main Course 2027
+→ Morning Batch
+
+दूसरा उदाहरण:
+
+Bihar Board
+→ Class 10
+→ Crash Course 2027
+→ Evening Batch
+
+तीसरा उदाहरण:
+
+Bihar Board
+→ Class 11
+→ Science
+→ Science Foundation Course
+→ Hindi Medium Batch
+
+इसी तरह Commerce, Arts और अन्य Streams भी जोड़े जा सकें।
+
+4.2 एक Course में कई Batches
+
+उदाहरण:
+
+Course: Class 10 Main Course 2027
+
+इस Course के अंदर:
+
+- Morning Batch
+- Evening Batch
+- Hindi Medium Batch
+- Urdu Medium Batch
+- Weekend Batch
+
+हर Batch की अपनी अलग व्यवस्था हो।
+
+हर Batch के अंदर:
+
+- Students
+- Assigned Teachers
+- Live Classes
+- Recorded Classes
+- Notes
+- PDFs
+- Notices
+- Tests
+- Assignments
+- Doubts
+- Timetable
+- Attendance
+- Analytics
+- Notifications
+
+अलग-अलग रहें।
+
+4.3 Course Workspace
+
+हर Course पर क्लिक करने के बाद एक Complete Course Workspace खुले।
+
+इसमें ये Sections हों:
+
+1. Overview
+2. Classes
+3. Recorded Lectures
+4. Notes
+5. PDFs
+6. Study Material
+7. Notices
+8. Practice
+9. Tests
+10. Assignments
+11. Doubts
+12. Schedule
+13. Subjects
+14. Chapters
+15. Batches
+16. Teachers
+17. Students
+18. Analytics
+19. Settings
+
+4.4 Batch Workspace
+
+हर Batch का अपना अलग Workspace हो।
+
+इसमें:
+
+- Batch Overview
+- Students
+- Teachers
+- Live Classes
+- Recorded Classes
+- Study Materials
+- Notes
+- PDFs
+- Tests
+- Assignments
+- Doubts
+- Notices
+- Timetable
+- Attendance
+- Progress
+- Notifications
+- Batch Settings
+
+हर Module में केवल उसी Batch का Data दिखाई दे।
+
+4.5 Data Isolation
+
+यह नियम बहुत सख्ती से लागू करो।
+
+अगर Teacher A, Batch Morning में Maths का Video Upload करता है तो वह Video अपने आप Evening Batch में नहीं दिखना चाहिए।
+
+अगर Batch A में Notice Publish होता है तो Batch B के Students को वह Notice नहीं मिलना चाहिए।
+
+अगर Student किसी एक Batch में Enrolled है तो वह दूसरे Batch की Private Files नहीं देख सके।
+
+यह Isolation Database, Backend API, File Access और Notifications सभी जगह लागू होना चाहिए।
+
+---
+
+PART 5 — TEACHER PANEL
+
+Teacher के लिए एक Professional Teaching Dashboard बनाओ।
+
+5.1 Teacher Dashboard
+
+Dashboard पर:
+
+- Assigned Courses
+- Assigned Batches
+- Today's Classes
+- Upcoming Classes
+- Live Classes
+- Uploaded Videos
+- Uploaded Notes
+- Pending Assignments
+- Student Doubts
+- Recent Notifications
+- Student Attendance
+- Class Performance
+
+दिखाई दे।
+
+5.2 Teacher के Upload Tools
+
+Teacher अपने Assigned Course और Batch के अंदर जाकर Content Upload कर सके।
+
+Upload करने से पहले:
+
+1. Course Select करे।
+2. Batch Select करे।
+3. Subject Select करे।
+4. Chapter Select करे।
+5. Topic Select करे।
+6. Content Type Select करे।
+7. File Upload करे।
+8. Title और Description दे।
+9. Publish या Save as Draft चुने।
+
+Teacher द्वारा Publish किया गया Content केवल सही Target Audience को दिखाई दे।
+
+5.3 Teacher Content Management
+
+Teacher अपने अधिकार वाले Content को:
+
+- Create
+- Edit
+- Preview
+- Publish
+- Unpublish
+- Archive
+
+कर सके।
+
+Delete करने के लिए Confirmation Dialog हो।
+
+Important Content के लिए Version History हो।
+
+Admin जरूरत पड़ने पर Teacher के Content को Review या Disable कर सके।
+
+---
+
+PART 6 — STUDENT PANEL
+
+Student के लिए सरल और साफ Learning Dashboard बनाओ।
+
+6.1 Student Dashboard
+
+Student को दिखाई दे:
+
+- My Courses
+- My Batches
+- Today's Classes
+- Upcoming Live Classes
+- Continue Watching
+- New Recorded Classes
+- New Notes
+- New PDFs
+- Pending Assignments
+- Upcoming Tests
+- Recent Notices
+- Doubt Replies
+- Attendance
+- Learning Progress
+- Notifications
+
+6.2 Student Permissions
+
+Student:
+
+- Video देख सके।
+- Notes पढ़ सके।
+- PDF देख या Download कर सके, अगर अनुमति हो।
+- Live Chat कर सके।
+- Doubts पूछ सके।
+- Tests दे सके।
+- Assignments Submit कर सके।
+- अपना Result देख सके।
+
+लेकिन Student:
+
+- Video Upload नहीं कर सके।
+- Notes Publish नहीं कर सके।
+- दूसरे Students का Private Data नहीं देख सके।
+- Live Class Start या End नहीं कर सके।
+- Course या Batch Edit नहीं कर सके।
+- Teacher Panel Access नहीं कर सके।
+
+Student की Read और Learning Permissions अलग हों। जहाँ Student को Assignment Upload करना है, वहाँ केवल उसी Submission Feature की अनुमति मिले।
+
+---
+
+PART 7 — LIVE CLASS SYSTEM
+
+एक Professional Live Classroom बनाओ जिसका अनुभव आधुनिक Live Streaming Platforms जैसा हो।
+
+सिर्फ एक Video Element लगाकर इसे Live Class मत समझना।
+
+इसमें Teacher के लिए Live Control Room और Student के लिए Live Player होना चाहिए।
+
+7.1 Live Class Scheduling
+
+Teacher:
+
+1. Course Select करे।
+2. Batch Select करे।
+3. Subject Select करे।
+4. Chapter Select करे।
+5. Class Title लिखे।
+6. Description लिखे।
+7. Date और Time चुने।
+8. Duration दे।
+9. Live Class Schedule करे।
+
+Schedule Save होते ही संबंधित Batch के Students को Upcoming Class दिखाई दे।
+
+7.2 Teacher Live Studio
+
+Teacher के लिए अलग Live Studio बनाओ।
+
+इसमें:
+
+- Start Live
+- End Live
+- Camera On/Off
+- Microphone On/Off
+- Speaker Control
+- Screen Sharing
+- Live Chat
+- Chat Moderation
+- Pin Comment
+- Delete Comment
+- Mute User
+- Block User
+- Participant Count
+- Streaming Status
+- Network Status
+- Recording Status
+- Share Notes
+- Share PDF
+- Class Information
+
+जैसे Controls हों।
+
+Teacher Live Start करने से पहले Camera और Microphone Preview कर सके।
+
+गलती से Live Start न हो, इसलिए Confirmation हो।
+
+7.3 Student Live Video Player
+
+Student के Live Player में आधुनिक Video Player के सभी जरूरी Controls हों:
+
+- Play
+- Pause
+- Volume Up/Down
+- Mute
+- Fullscreen
+- Playback Speed जहाँ उपलब्ध हो
+- Video Quality
+- Rewind
+- DVR Pause
+- DVR Rewind
+- Go Live
+- Live Indicator
+- Picture-in-Picture जहाँ समर्थित हो
+- Landscape Mode
+- Network Buffering Indicator
+- Reconnection
+
+7.4 Live DVR System
+
+Live Class में DVR सुविधा अनिवार्य है।
+
+Student इंटरनेट या किसी कारण से पीछे रह जाए तो वह उपलब्ध DVR Window के अंदर पीछे जाकर छूटा हुआ हिस्सा देख सके।
+
+Student Video Pause कर सके।
+
+Student फिर से Go Live दबाकर वर्तमान Live Position पर लौट सके।
+
+Streaming Provider की DVR Window और उपलब्धता के अनुसार Rewind की सीमा दिखाई जाए।
+
+ऐसा दावा मत करना कि हर Live Stream अपने आप Unlimited Rewind देती है।
+
+7.5 Live Chat
+
+Video Player के साथ Live Chat Panel हो।
+
+Student:
+
+- Message भेज सके।
+- सवाल पूछ सके।
+- Teacher के उत्तर देख सके।
+- अपने Message का Status देख सके।
+
+Teacher:
+
+- सभी Messages देख सके।
+- गलत Messages Delete कर सके।
+- User Mute या Block कर सके।
+- Important Question Pin कर सके।
+- Chat Enable या Disable कर सके।
+
+Chat केवल संबंधित Live Session के Participants को मिले।
+
+Spam Protection और Rate Limiting लागू हो।
+
+7.6 Mobile Live Class Layout
+
+Mobile पर:
+
+- Video ऊपर दिखाई दे।
+- Chat नीचे या अलग Tab में हो।
+- Controls बड़े और Touch-Friendly हों।
+- Fullscreen सही चले।
+- Landscape Mode में Video का Layout बेहतर हो।
+- Network खराब होने पर Connection Status दिखे।
+- Reconnect Button उपलब्ध हो।
+
+7.7 Live Streaming Architecture
+
+ऐसा Streaming Provider चुनो जो:
+
+- Live Video Ingest
+- Adaptive Bitrate Streaming
+- HLS या DASH Playback
+- DVR
+- Recording
+- Stream Security
+- Playback Authorization
+
+सपोर्ट करता हो।
+
+जहाँ Teacher-Student की दोतरफा बातचीत जरूरी हो, वहाँ WebRTC आधारित व्यवस्था का उपयोग करो।
+
+सामान्य बड़े Live Lecture के लिए Scalable Streaming Architecture का उपयोग करो।
+
+सिर्फ एक तकनीक पर निर्भर मत रहो। Feature के अनुसार सही Technology चुनो।
+
+Streaming API Keys Frontend में कभी मत रखो।
+
+यदि Provider API उपलब्ध नहीं है तो Demo Mode दिखाओ और वास्तविक Integration के लिए स्पष्ट Configuration बताओ।
+
+---
+
+PART 8 — RECORDED CLASS SYSTEM
+
+हर Course और Batch के अंदर अलग Recorded Class Library हो।
+
+Teacher Recorded Video Upload कर सके।
+
+Upload Form में:
+
+- Video Title
+- Description
+- Course
+- Batch
+- Subject
+- Chapter
+- Topic
+- Teacher
+- Duration
+- Thumbnail
+- Language
+- Visibility
+- Publish Date
+
+जैसी जानकारी हो।
+
+8.1 Upload Process
+
+Upload के समय:
+
+- Upload Progress
+- File Size
+- Upload Speed
+- Remaining Time
+- Cancel
+- Retry
+- Upload Status
+
+दिखाई दे।
+
+जहाँ Storage Provider सपोर्ट करे वहाँ Resumable Upload हो ताकि इंटरनेट बंद होने पर Upload दोबारा शुरू किया जा सके।
+
+बड़ी Video Files को Database में Store मत करो।
+
+उन्हें Video/Object Storage में रखो और Database में उनके Metadata तथा Secure References रखो।
+
+8.2 Student Video Player
+
+Student के लिए:
+
+- Play/Pause
+- Seek Bar
+- Volume
+- Fullscreen
+- Playback Speed
+- Quality Selection
+- Captions जहाँ उपलब्ध हों
+- Continue Watching
+- Watch History
+- Bookmarks
+- Resume Position
+
+जैसी सुविधाएँ हों।
+
+Student जिस जगह Video छोड़कर जाए, अगली बार वहीं से Video Resume हो।
+
+8.3 Recorded Class Organization
+
+Videos को Course, Batch, Subject, Chapter और Topic के अनुसार व्यवस्थित करो।
+
+Search और Filter उपलब्ध हो।
+
+किसी एक Batch की Recording दूसरे Batch में अपने आप उपलब्ध न हो।
+
+---
+
+PART 9 — AI VIDEO ANALYSIS SYSTEM
+
+यह Application का एक Advanced Feature होगा।
+
+Teacher Video Upload करे और AI उस Video को Analyze करके Study Material तैयार करने में सहायता करे।
+
+9.1 AI Analysis Workflow
+
+1. Teacher Video Upload करे।
+2. Video Processing Queue में जाए।
+3. Audio Extraction हो।
+4. Speech-to-Text Transcription हो।
+5. Language Detection हो।
+6. Transcript तैयार हो।
+7. Topic और Chapter Detection हो।
+8. Important Concepts पहचानने का प्रयास हो।
+9. Timestamps बनाए जाएँ।
+10. AI Summary तैयार करे।
+
+9.2 AI Generated Material
+
+AI निम्न चीजें तैयार कर सके:
+
+- Video Transcript
+- Short Summary
+- Detailed Summary
+- Chapter Notes
+- Topic Notes
+- Definitions
+- Important Points
+- Formulas
+- Solved Examples
+- Important Questions
+- MCQs
+- Practice Questions
+- Revision Notes
+- Quick Revision Sheet
+- Study PDF
+
+AI को गलत तथ्य, नकली Formulas या Video में न पढ़ाई गई बातें जोड़ने से बचाने के लिए Source-Based Generation और Verification लागू करो।
+
+9.3 Teacher Review System
+
+AI द्वारा बनाया गया Content सीधे Students को Publish नहीं होना चाहिए।
+
+पहले Teacher Review करेगा।
+
+Teacher:
+
+- AI Notes Edit कर सके।
+- गलत जानकारी सुधार सके।
+- Unwanted Content Delete कर सके।
+- Questions Approve या Reject कर सके।
+- Final PDF Generate कर सके।
+- Publish कर सके।
+
+9.4 AI Integration
+
+Gemini या OpenAI जैसे Provider को Server-Side API से जोड़ने योग्य Architecture बनाओ।
+
+API Keys Environment Variables में रखो।
+
+Frontend में Secret Keys कभी मत रखो।
+
+AI Service उपलब्ध नहीं होने पर Sample Result को स्पष्ट रूप से Sample या Demo बताओ।
+
+---
+
+PART 10 — NOTES, PDF AND STUDY MATERIAL CENTER
+
+एक Complete Study Material Center बनाओ।
+
+इसमें:
+
+- Teacher Uploaded PDFs
+- Handwritten Notes
+- AI Generated Notes
+- Chapter Notes
+- Topic Notes
+- Revision Notes
+- Formula Sheets
+- Important Questions
+- Worksheets
+- Practice Papers
+- Classroom Handouts
+- Model Papers
+- Previous Year Questions
+
+रखे जा सकें।
+
+10.1 PDF Upload
+
+Teacher PDF Upload करते समय Course, Batch, Subject और Chapter Select करे।
+
+PDF Preview उपलब्ध हो।
+
+10.2 PDF Reader
+
+Student PDF:
+
+- Open
+- Preview
+- Zoom
+- Page Navigation
+- Search जहाँ Text उपलब्ध हो
+- Bookmark
+- Download जहाँ अनुमति हो
+
+कर सके।
+
+10.3 PDF Generator
+
+AI या Teacher Notes से A4 Size PDF Generate हो सके।
+
+PDF में:
+
+- Title
+- Subject
+- Chapter
+- Topic
+- Page Number
+- Proper Headings
+- Readable Font
+- Formulas
+- Tables
+- Diagrams जहाँ उपलब्ध हों
+
+सही तरीके से दिखाई दें।
+
+10.4 Version Management
+
+Teacher नया Version Upload करे तो पुराना Version सुरक्षित रहे।
+
+Admin और Teacher Revision History देख सकें।
+
+Student को केवल Published और Authorized Version दिखाई दे।
+
+---
+
+PART 11 — NOTICE AND ANNOUNCEMENT CENTER
+
+एक Central Notice Management System बनाओ।
+
+Admin और Authorized Teachers Notice Publish कर सकें।
+
+Notice Targeting के विकल्प:
+
+- Entire Platform
+- Specific Board
+- Specific Class
+- Specific Stream
+- Specific Course
+- Specific Batch
+- Specific Subject
+- Specific Student
+
+हर Notice में:
+
+- Title
+- Description
+- Image
+- PDF Attachment
+- Priority
+- Publish Date
+- Expiry Date
+- Target Audience
+- Created By
+- Read/Unread Status
+
+हो।
+
+Student केवल अपने लिए जारी Notice देख सके।
+
+Expired Notice Archive में चला जाए।
+
+---
+
+PART 12 — COMPLETE NOTIFICATION SYSTEM
+
+यह केवल एक Bell Icon नहीं होना चाहिए।
+
+पूरा Event-Based Notification System बनाओ।
+
+12.1 Notification Events
+
+निम्न Events पर Notification भेजो:
+
+- Teacher ने Live Class Schedule की।
+- Live Class शुरू हुई।
+- Live Class Cancel हुई।
+- Class का समय बदला।
+- नई Recording Publish हुई।
+- नया PDF Upload हुआ।
+- नए Notes आए।
+- नया Assignment आया।
+- Assignment Deadline नजदीक है।
+- नया Test आया।
+- Test Result आया।
+- नया Notice Publish हुआ।
+- Teacher ने Doubt का Reply दिया।
+- Student Enrollment पूरा हुआ।
+
+12.2 Notification Center
+
+इसमें:
+
+- All Notifications
+- Unread
+- Read
+- Live Class
+- Study Material
+- Tests
+- Assignments
+- Notices
+- Doubts
+
+जैसे Filters हों।
+
+Student Notification पर Click करे तो संबंधित Class, PDF, Test या Notice खुले।
+
+12.3 Real-Time Notification
+
+जब Teacher Live Class Start करे तो उसी Batch के Students को तुरंत Notification मिले।
+
+उदाहरण:
+
+LIVE NOW — Science Class
+
+Your Teacher has started a Live Class. Join Now.
+
+Notification गलत Course या Batch के Students को कभी नहीं जाना चाहिए।
+
+12.4 Mobile Push
+
+Supported Browsers में Web Push Notifications बनाओ।
+
+PWA Install होने पर उपलब्ध Push Features का उपयोग करो।
+
+Push Permission User से लो।
+
+Notification Preferences और Mute Options दो।
+
+Duplicate Notifications रोकने के लिए Unique Event IDs और Delivery Status रखो।
+
+Push Service Configured न हो तो उसे Working बताकर भ्रमित मत करो।
+
+---
+
+PART 13 — MUSIC AND SOUND SETTINGS
+
+Application में एक अलग Sound Settings Module बनाओ।
+
+यह Feature Learning और Notifications से अलग व्यवस्थित होना चाहिए।
+
+13.1 Sound Categories
+
+- Notification Sound
+- Success Sound
+- Warning Sound
+- Join Class Sound
+- Upload Complete Sound
+- Test Submit Sound
+- Optional UI Click Sound
+- Optional Background Music
+
+13.2 Sound Controls
+
+User:
+
+- Master Sound On/Off कर सके।
+- Volume Control कर सके।
+- अलग-अलग Sounds Enable/Disable कर सके।
+- Silent Mode चुन सके।
+- Available Sound Themes चुन सके।
+
+13.3 Important Rules
+
+Background Music Default रूप से OFF हो।
+
+Live Class के दौरान Background Music कभी Video या Teacher की आवाज को Interrupt न करे।
+
+Recorded Video, Test और Voice Communication के दौरान भी अनचाही Music Playback न हो।
+
+Browser Autoplay Restrictions का सम्मान करो।
+
+Music और Video Player के Controls अलग रहें।
+
+Admin Sound Options को Configure कर सके।
+
+---
+
+PART 14 — TEST AND PRACTICE SYSTEM
+
+एक Complete Test Series और Practice Module बनाओ।
+
+14.1 Test Categories
+
+- Daily Practice
+- Chapter Test
+- Topic Test
+- Subject Test
+- Weekly Test
+- Monthly Test
+- Full Syllabus Test
+- Mock Test
+- Previous Year Test
+- Model Paper
+- Teacher Created Test
+- AI Generated Test
+
+14.2 Question Types
+
+- MCQ
+- Multiple Select
+- True/False
+- Fill in the Blanks
+- Match the Following
+- Short Answer
+- Long Answer
+
+14.3 Test Creation
+
+Teacher Test बनाते समय:
+
+- Course
+- Batch
+- Subject
+- Chapter
+- Topic
+- Questions
+- Marks
+- Negative Marking
+- Duration
+- Start Time
+- End Time
+- Attempts
+- Instructions
+
+Set कर सके।
+
+14.4 Student Test Interface
+
+Student के लिए:
+
+- Question Navigation
+- Timer
+- Previous/Next
+- Save Answer
+- Mark for Review
+- Answered Status
+- Unanswered Status
+- Submit Confirmation
+- Auto Save
+
+हो।
+
+Internet Connection टूटने पर सुरक्षित तरीके से Saved Answers Recover किए जा सकें।
+
+जहाँ Server और Browser Support करें वहाँ Submission समय और Attempt Validation Server पर नियंत्रित हों।
+
+14.5 Result and Analysis
+
+Test Submit होने के बाद:
+
+- Total Marks
+- Obtained Marks
+- Correct Answers
+- Incorrect Answers
+- Unattempted Questions
+- Subject-Wise Performance
+- Topic-Wise Performance
+- Explanations
+- Weak Topics
+- Attempt History
+
+दिखाओ।
+
+Teacher और Admin भी अपने अधिकार के अनुसार Results देख सकें।
+
+---
+
+PART 15 — ASSIGNMENT AND HOMEWORK SYSTEM
+
+Teacher Assignment बना सके।
+
+Assignment में:
+
+- Title
+- Description
+- Course
+- Batch
+- Subject
+- Chapter
+- Attachment
+- Total Marks
+- Deadline
+- Submission Type
+
+हो।
+
+Student Assignment Open करे और Answer Text या Supported Files Submit कर सके।
+
+Status:
+
+- Pending
+- Submitted
+- Evaluated
+- Overdue
+- Resubmission Requested
+
+हो।
+
+Teacher Submission देखे, Marks दे और Feedback लिख सके।
+
+Student अपना Feedback और Result देख सके।
+
+Deadline से पहले Reminder Notification भेजो।
+
+---
+
+PART 16 — DOUBT AND DISCUSSION SYSTEM
+
+हर Course और Batch के लिए अलग Doubt Section बनाओ।
+
+Student:
+
+- Text Doubt पूछ सके।
+- Image Attach कर सके।
+- PDF या Supported File Attach कर सके।
+- Doubt के साथ Subject और Chapter चुन सके।
+- Reply देख सके।
+
+Teacher अपने Assigned Batches के Doubts का जवाब दे सके।
+
+Doubt Status:
+
+- Open
+- Answered
+- Resolved
+
+हो।
+
+एक Student दूसरे Batch का Private Doubt न देख सके।
+
+AI Doubt Assistant को Course Material के आधार पर जवाब देने योग्य बनाओ।
+
+AI Answer को सही Source और उपलब्ध Study Material से जोड़ो।
+
+जरूरी होने पर Teacher Review का विकल्प दो।
+
+---
+
+PART 17 — CALENDAR AND STUDY PLANNER
+
+हर User का Calendar उसके Role और Permissions के अनुसार हो।
+
+Student Calendar में:
+
+- Live Classes
+- Tests
+- Assignments
+- Deadlines
+- Notices
+- Study Goals
+
+दिखें।
+
+Teacher Calendar में:
+
+- Scheduled Classes
+- Live Sessions
+- Assignments
+- Tests
+- Content Publishing
+
+दिखें।
+
+Admin सभी Academic Schedules Manage कर सके।
+
+Reminder और Notification Calendar Events से जुड़े हों।
+
+---
+
+PART 18 — ATTENDANCE AND PROGRESS TRACKING
+
+18.1 Attendance
+
+Live Class में Student की Attendance Track करने की व्यवस्था हो।
+
+Attendance केवल Class Join करने के आधार पर गलत तरीके से Full Present न दिखाए।
+
+Class Join Time, Leave Time और Session Duration जैसे Events रिकॉर्ड करो।
+
+Teacher जरूरत पड़ने पर Attendance Review या Correct कर सके।
+
+18.2 Student Progress
+
+Student के लिए:
+
+- Watched Lectures
+- Completed Chapters
+- Completed Topics
+- Test Scores
+- Assignment Status
+- Attendance
+- Learning Time
+- Weak Topics
+- Overall Progress
+
+दिखाओ।
+
+18.3 Teacher Analytics
+
+Teacher देख सके:
+
+- Total Assigned Students
+- Active Students
+- Class Attendance
+- Video Completion
+- Test Performance
+- Assignment Completion
+- Doubt Activity
+
+18.4 Admin Analytics
+
+Admin Platform-Level Reports देख सके:
+
+- Total Students
+- Total Teachers
+- Total Courses
+- Total Batches
+- Active Users
+- Live Sessions
+- Uploaded Videos
+- Uploaded PDFs
+- Test Activity
+- Course Performance
+
+सभी Analytics वास्तविक Database Data से आएँ।
+
+---
+
+PART 19 — GLOBAL SEARCH SYSTEM
+
+एक Smart Search System बनाओ।
+
+Search इन चीजों में हो सके:
+
+- Courses
+- Batches
+- Teachers
+- Subjects
+- Chapters
+- Topics
+- Recorded Videos
+- Live Classes
+- Notes
+- PDFs
+- Notices
+- Assignments
+- Tests
+
+Search Results में केवल वही Data दिखे जिसे वर्तमान User देखने का अधिकार रखता है।
+
+Search में दूसरे Batch का Private Content कभी न दिखे।
+
+Filters और Sorting उपलब्ध हों।
+
+---
+
+PART 20 — MEDIA LIBRARY AND FILE MANAGEMENT
+
+एक Central Media Library बनाओ।
+
+Supported File Types:
+
+- MP4
+- MOV
+- WEBM
+- PDF
+- DOC
+- DOCX
+- PNG
+- JPG
+- JPEG
+- WEBP
+- SVG
+- MP3
+- WAV
+- अन्य सुरक्षित और आवश्यक Formats
+
+20.1 Media Upload
+
+हर File के लिए:
+
+- File Name
+- File Type
+- File Size
+- Upload Date
+- Uploaded By
+- Course
+- Batch
+- Subject
+- Chapter
+- Processing Status
+- Storage Location
+- Access Permissions
+
+Save हों।
+
+20.2 File Processing
+
+Video Upload होने पर Video Processing Workflow चले।
+
+PDF Upload होने पर Preview और Text Extraction जहाँ संभव हो।
+
+Image Upload होने पर Thumbnail और Preview।
+
+Audio Upload होने पर Playback और AI Analysis जहाँ उपलब्ध हो।
+
+Unsupported या Unsafe Files को Reject करो।
+
+20.3 Storage
+
+Large Videos और Files को Database में Binary Data के रूप में Store मत करो।
+
+Object Storage या उपयुक्त Media Storage का उपयोग करो।
+
+Database में Metadata, Ownership और Secure File References रखो।
+
+Private Files को Public URL से खुला न छोड़ो।
+
+Signed URLs या Authorization-Based Access लागू करो।
+
+---
+
+PART 21 — MOBILE APPLICATION EXPERIENCE
+
+अभी मुख्य Product एक Responsive Web Application होना चाहिए, जो Android Mobile Browser में भी सही चले।
+
+इसे PWA के रूप में Install करने योग्य बनाओ।
+
+21.1 Mobile Design
+
+- Mobile-First Responsive Layout
+- Touch-Friendly Buttons
+- Proper Navigation
+- Mobile Video Player
+- Fullscreen
+- Landscape Live Class
+- Responsive PDF Reader
+- Upload Progress
+- Notifications
+- Smooth Scrolling
+- Readable Typography
+
+21.2 Desktop Design
+
+Desktop पर:
+
+- Sidebar Navigation
+- Main Dashboard
+- Search Bar
+- Notification Center
+- User Profile
+- Multi-Column Layout
+- Professional Tables
+- Filters
+- Detailed Analytics
+
+सही तरीके से दिखाई दें।
+
+21.3 PWA
+
+जहाँ Browser Support करे:
+
+- Install App
+- App Icon
+- Splash Screen
+- Offline Basic Shell
+- Cached Public Resources
+- Push Notifications
+- Network Status
+
+का Support हो।
+
+Private Course Content को बिना अनुमति Offline Cache न करो।
+
+---
+
+PART 22 — UI/UX DESIGN SYSTEM
+
+Application का Design Premium, Modern और Professional EdTech Platform जैसा होना चाहिए।
+
+किसी दूसरे Platform की हूबहू Copy मत बनाओ।
+
+अपना Original Design बनाओ।
+
+22.1 Visual Design
+
+- Clean Interface
+- Professional Typography
+- Consistent Spacing
+- Clear Icons
+- Well-Designed Cards
+- Responsive Tables
+- Modern Forms
+- Attractive Dashboard
+- Simple Navigation
+- Proper Color Contrast
+
+22.2 Themes
+
+- Light Theme
+- Dark Theme
+- Accent Color Settings
+
+Admin Branding और Theme Configure कर सके।
+
+22.3 UI States
+
+हर Module में:
+
+- Loading State
+- Empty State
+- Error State
+- Success State
+- Confirmation Dialog
+- Form Validation
+- Retry Option
+
+हो।
+
+कोई खाली Page या बिना काम का Button न छोड़ो।
+
+---
+
+PART 23 — TECHNICAL ARCHITECTURE
+
+ऐसा Architecture चुनो जो आगे चलकर बड़े Platform में भी काम कर सके।
+
+Preferred Technology:
+
+Frontend:
+
+- React
+- TypeScript
+- Tailwind CSS
+
+Backend:
+
+- Node.js
+- Express या उपयुक्त Backend Framework
+
+Database:
+
+- PostgreSQL या उपयुक्त Relational Database
+
+Realtime:
+
+- WebSocket या उपयुक्त Realtime Service
+
+Authentication:
+
+- Secure Session या Token-Based Authentication
+
+Media:
+
+- Object Storage
+- Video Streaming Provider
+- Secure File Delivery
+
+AI:
+
+- Gemini या OpenAI जैसे Provider की Server-Side Integration
+
+अगर मौजूदा Project किसी दूसरे सही Technology Stack पर बना है तो बिना आवश्यकता उसे बदलना जरूरी नहीं है। पहले Existing Architecture का Analysis करो।
+
+23.1 Database Entities
+
+कम से कम इन Entities की उचित Database Structure तैयार करो:
+
+- Users
+- Roles
+- Permissions
+- Teacher Profiles
+- Student Profiles
+- Boards
+- Classes
+- Streams
+- Courses
+- Batches
+- Course Enrollments
+- Teacher Assignments
+- Subjects
+- Chapters
+- Topics
+- Live Sessions
+- Live Participants
+- Live Chat Messages
+- Recordings
+- Videos
+- Media Assets
+- Notes
+- PDFs
+- Notices
+- Notifications
+- Tests
+- Questions
+- Test Attempts
+- Test Answers
+- Assignments
+- Assignment Submissions
+- Doubts
+- Doubt Replies
+- Attendance
+- Progress Records
+- Bookmarks
+- Watch History
+- Calendar Events
+- AI Jobs
+- AI Generated Content
+- User Settings
+- Audit Logs
+
+हर Entity में सही Relationships, Unique IDs और आवश्यक Indexes बनाओ।
+
+Course और Batch के बीच सही Relationship रखो।
+
+Teacher Assignment और Student Enrollment को अलग-अलग Entities में रखो।
+
+23.2 API Architecture
+
+हर Module के लिए उचित API बनाओ।
+
+उदाहरण:
+
+- Authentication APIs
+- User Management APIs
+- Course APIs
+- Batch APIs
+- Enrollment APIs
+- Teacher Assignment APIs
+- Live Class APIs
+- Recording APIs
+- Upload APIs
+- Notes APIs
+- PDF APIs
+- Notification APIs
+- Test APIs
+- Assignment APIs
+- Doubt APIs
+- Analytics APIs
+
+हर API पर Authentication और Authorization लागू हो।
+
+Frontend की Permission पर अकेले भरोसा मत करो।
+
+23.3 Security
+
+- Password Hashing
+- Secure Authentication
+- Role-Based Access Control
+- Server-Side Permission Checks
+- Input Validation
+- Rate Limiting
+- Secure File Upload
+- File Type Validation
+- Protected Media Access
+- Secure Environment Variables
+- API Key Protection
+- Audit Logs
+- Session Expiry
+- Account Suspension
+
+जैसी सुरक्षा लागू करो।
+
+---
+
+PART 24 — PROJECT FILE STRUCTURE
+
+Project को व्यवस्थित और Maintainable बनाओ।
+
+Frontend में अलग-अलग Modules के Components और Pages हों।
+
+उदाहरण:
+
+src/
+app/
+components/
+layouts/
+pages/
+admin/
+teacher/
+student/
+modules/
+authentication/
+courses/
+batches/
+live-classes/
+recordings/
+ai-analysis/
+notes/
+pdfs/
+notices/
+notifications/
+sound-settings/
+tests/
+assignments/
+doubts/
+calendar/
+attendance/
+analytics/
+media-library/
+services/
+hooks/
+contexts/
+types/
+utils/
+styles/
+
+Backend में:
+
+server/
+auth/
+users/
+roles/
+permissions/
+courses/
+batches/
+enrollments/
+teachers/
+students/
+live/
+recordings/
+media/
+ai/
+notes/
+pdfs/
+notices/
+notifications/
+tests/
+assignments/
+doubts/
+analytics/
+security/
+database/
+migrations/
+config/
+
+यह केवल Suggested Structure है। वास्तविक Architecture के अनुसार सही बदलाव कर सकते हो।
+
+हर Folder में वास्तविक काम करने वाला Code होना चाहिए।
+
+सिर्फ नाम के लिए खाली Files मत बनाओ।
+
+---
+
+PART 25 — INTEGRATION AND CONFIGURATION
+
+Application को External Services से जोड़ने के लिए अलग Integration Settings बनाओ।
+
+संभावित Integrations:
+
+- AI Provider
+- Video Streaming Provider
+- Object Storage
+- Email Service
+- Push Notification Service
+- OTP/SMS Provider
+- Realtime Chat Service
+
+हर Integration की:
+
+- Configuration
+- API Credentials
+- Connection Status
+- Error Status
+- Test Connection
+
+की व्यवस्था हो।
+
+API Keys केवल Server Environment में रखो।
+
+किसी External Provider की Service वास्तव में Connected न हो तो Fake Success मत दिखाओ।
+
+---
+
+PART 26 — COMPLETE WORKFLOW TESTING
+
+Application को केवल Page-by-Page नहीं, बल्कि Real User Workflow के अनुसार Test करो।
+
+TEST 1 — ADMIN WORKFLOW
+
+1. Admin Login करे।
+2. Class 10 बनाए।
+3. Main Course बनाए।
+4. Crash Course बनाए।
+5. Main Course के अंदर Morning और Evening Batch बनाए।
+6. Teacher Account बनाए।
+7. Teacher Approve करे।
+8. Teacher को Morning Batch Assign करे।
+9. दूसरे Teacher को Evening Batch Assign करे।
+10. Students बनाए।
+11. Students को सही Batches में Enroll करे।
+12. सभी Assignments और Permissions जाँचे।
+
+TEST 2 — TEACHER WORKFLOW
+
+1. Teacher Login करे।
+2. Assigned Course खोले।
+3. Assigned Batch खोले।
+4. Maths Live Class Schedule करे।
+5. Live Class शुरू करे।
+6. Video और Audio सही चलें।
+7. Live Chat काम करे।
+8. Students के Questions दिखाई दें।
+9. Teacher PDF Share करे।
+10. Recording तैयार करे।
+11. Notes Upload करे।
+12. Test बनाए।
+13. Assignment Publish करे।
+14. Doubts का Reply दे।
+
+TEST 3 — STUDENT WORKFLOW
+
+1. Student Login करे।
+2. केवल अपना Enrolled Course देखे।
+3. अपना Batch खोले।
+4. Upcoming Live Class देखे।
+5. Live Notification पाए।
+6. Live Class Join करे।
+7. Video Pause करे।
+8. DVR Rewind करे।
+9. Go Live करे।
+10. Chat में Question पूछे।
+11. Recorded Class देखे।
+12. PDF पढ़े।
+13. Test दे।
+14. Assignment Submit करे।
+15. Doubt पूछे।
+16. अपना Result और Progress देखे।
+
+TEST 4 — SECURITY AND ISOLATION
+
+1. Student Teacher URL Open करने की कोशिश करे।
+2. Backend Access Deny करे।
+3. Student Upload API चलाने की कोशिश करे।
+4. Backend Request Reject करे।
+5. Teacher दूसरे Teacher के Private Batch को Open करे।
+6. Access Deny हो।
+7. Batch A का Student Batch B की Private Files खोलने की कोशिश करे।
+8. Access Deny हो।
+9. दूसरे Batch का Notification गलत Student को न मिले।
+10. Unauthorized Media URL Access Reject हो।
+
+TEST 5 — MOBILE TESTING
+
+Android Mobile Browser में जाँचो:
+
+- Login
+- Registration
+- Dashboard
+- Navigation
+- Video Upload
+- PDF Upload
+- Live Streaming
+- Fullscreen
+- Landscape
+- Chat
+- Push Notifications
+- Tests
+- Assignments
+- Doubts
+- PWA Installation
+
+TEST 6 — FAILURE TESTING
+
+इन स्थितियों में भी Application की जाँच करो:
+
+- इंटरनेट बंद हो जाए।
+- Upload बीच में रुक जाए।
+- Video Processing Fail हो।
+- AI API Error दे।
+- Streaming Provider Disconnect हो।
+- User का Session Expire हो।
+- Database Request Fail हो।
+- Notification Delivery Fail हो।
+
+हर Failure पर उचित Error Message और Recovery Option दिखाओ।
+
+---
+
+PART 27 — FINAL ACCEPTANCE REQUIREMENTS
+
+Project तभी Complete माना जाएगा जब:
+
+1. Admin, Teacher और Student Login वास्तव में काम करें।
+2. Roles Backend पर Verify हों।
+3. Teacher Approval और Assignment System काम करे।
+4. Student Enrollment System काम करे।
+5. Course और Batch पूरी तरह अलग हों।
+6. हर Batch का Content सुरक्षित और अलग हो।
+7. Teacher वास्तविक Content Upload कर सके।
+8. Student केवल Authorized Content देख सके।
+9. Live Class वास्तविक Streaming Provider से चल सके।
+10. Live Player में उपलब्ध DVR, Pause, Rewind और Go Live काम करें।
+11. Live Chat और Moderation काम करें।
+12. Recording और Recorded Player काम करें।
+13. AI Analysis वास्तविक API से काम करे या स्पष्ट Demo Mode दिखाए।
+14. Notes और PDF System काम करे।
+15. Notice और Notification System सही Target Audience तक पहुँचे।
+16. Sound Settings काम करें।
+17. Tests और Assignments काम करें।
+18. Doubt System काम करे।
+19. Calendar और Attendance काम करें।
+20. Progress और Analytics वास्तविक Data दिखाएँ।
+21. Media Library सही काम करे।
+22. Mobile और Desktop दोनों पर Application सही चले।
+23. सभी जरूरी Permissions और Security Checks काम करें।
+24. कोई जरूरी Module केवल दिखावटी न हो।
+
+---
+
+PART 28 — DEVELOPMENT EXECUTION PLAN
+
+काम को व्यवस्थित चरणों में पूरा करो।
+
+Phase 1: Existing Project Analysis और Architecture
+
+Phase 2: Authentication, Roles और Permissions
+
+Phase 3: Admin, Teacher और Student Panels
+
+Phase 4: Board, Class, Course और Batch Management
+
+Phase 5: Teacher Assignment और Student Enrollment
+
+Phase 6: Live Class और Streaming Integration
+
+Phase 7: Recorded Classes और Media Library
+
+Phase 8: AI Video Analysis
+
+Phase 9: Notes, PDFs और Study Material
+
+Phase 10: Notices और Notifications
+
+Phase 11: Tests, Assignments और Doubts
+
+Phase 12: Calendar, Attendance और Analytics
+
+Phase 13: Sound Settings और Mobile PWA
+
+Phase 14: Security, Performance और Error Handling
+
+Phase 15: Complete End-to-End Testing
+
+हर Phase के बाद:
+
+- क्या बनाया गया?
+- कौन-सी Files बदली गईं?
+- Database में क्या जोड़ा गया?
+- कौन-सी APIs बनीं?
+- कौन-से Features Tested हुए?
+- कौन-सी Services अभी Connect करनी बाकी हैं?
+- कौन-सी Errors बाकी हैं?
+
+इसकी स्पष्ट Report दो।
+
+---
+
+FINAL INSTRUCTION
+
+मेरी जरूरत को एक छोटे Demo Project में सीमित मत करना।
+
+मुझे एक ऐसा Complete Online Education Platform चाहिए जिसे आगे चलकर कई Classes, कई Courses, कई Batches, कई Teachers और बहुत सारे Students के लिए इस्तेमाल किया जा सके।
+
+हर Feature का अपना सही स्थान हो।
+
+हर Feature का अपना Workflow हो।
+
+सभी Modules एक-दूसरे से सही तरीके से जुड़े हों।
+
+हर User को केवल उसके अधिकार के अनुसार Data मिले।
+
+Frontend, Backend, Database और External Integrations एक साथ काम करें।
+
+पहले Project का पूरा Analysis करो, फिर सही Architecture बनाओ और उसके बाद वास्तविक Implementation शुरू करो।
+
+यदि कोई Service API Key, Account या Paid Provider माँगती है तो उसकी जरूरत स्पष्ट बताओ। बिना Configuration के उसे Working बताकर भ्रमित मत करो।
+
+जहाँ वास्तविक Service उपलब्ध नहीं है वहाँ साफ Demo Mode रखो।
+
+किसी भी Feature को अधूरा छोड़कर Complete घोषित मत करो।
+
+मेरा अंतिम लक्ष्य एक Professional, Secure, Scalable, Mobile-Friendly और Fully Functional Multi-Teacher Education Platform बनाना है।
